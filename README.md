@@ -20,6 +20,8 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 
 ![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
 
+![A running pause on the overview and the Ride Workout page, and the records with the next badges](docs/images/pause-records.png)
+
 Your goals are part of Android's backup to your Google account, if you use it. Rides, weight, levels, pauses and the reminder settings are not; they stay on the phone.
 
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
