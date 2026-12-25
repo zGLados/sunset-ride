@@ -16,3 +16,7 @@ Planned:
 2. Version 2 can record rides itself.
 
 This is an independent fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Strava, and contains none of their assets.
+
+## License
+
+[MIT](LICENSE)
