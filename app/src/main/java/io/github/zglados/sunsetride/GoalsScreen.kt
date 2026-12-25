@@ -25,12 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.Instant
 
 @Composable
-fun GoalsScreen(goals: Goals, background: Boolean, onAllow: () -> Unit, onChange: (Goals) -> Unit, onBack: () -> Unit) {
+fun GoalsScreen(goals: Goals, rides: List<Ride>, now: Instant, background: Boolean, onAllow: () -> Unit, onChange: (Goals) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val widgets = remember { AppWidgetManager.getInstance(context) }
     Page("Goals & widget", onBack) {
+        item { SuggestionCard(goals, suggestGoals(rides, now), onChange) }
         item {
             Card("Weekly Distance", Rose) {
                 Text("Your goal for 7 days.", color = Soft)
@@ -70,6 +72,20 @@ fun GoalsScreen(goals: Goals, background: Boolean, onAllow: () -> Unit, onChange
             }
         }
     }
+}
+
+@Composable
+private fun SuggestionCard(goals: Goals, suggestion: Goals?, onChange: (Goals) -> Unit) = Card("Suggested from your rides", Ink) {
+    if (suggestion == null) {
+        Text("Needs at least 5 rides in 3 of the last 8 weeks. Importing your Strava export helps.", color = Soft)
+        return@Card
+    }
+    Text("Based on the weeks you rode in the last 8 weeks. Your goals only change when you tap the button.", color = Soft)
+    fun compare(new: Int, now: Int) = if (new == now) "$new, as now" else "$new, now $now"
+    Line("Kilometres a week", compare(suggestion.km, goals.km))
+    Line("Workout window in hours", compare(suggestion.windowHours, goals.windowHours))
+    Line("Rides per week", compare(suggestion.ridesPerWeek, goals.ridesPerWeek))
+    if (suggestion != goals) Action("Use these goals", main = true) { onChange(suggestion) }
 }
 
 @Composable

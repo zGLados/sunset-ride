@@ -12,10 +12,12 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 
 - **Ride Workout:** a ride of at least 15 minutes completes the workout. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly.
 - **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
-- **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week. The home screen widget shows your level and the time left for the next ride.
+- **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week, or take over the suggestion from your last 8 weeks. The home screen widget shows your level and the time left for the next ride.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
 ![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
+
+Your goals are part of Android's backup to your Google account, if you use it. Rides, weight and levels are not; they stay on the phone.
 
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
 

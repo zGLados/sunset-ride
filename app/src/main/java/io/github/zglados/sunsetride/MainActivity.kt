@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
             d == null -> Loading()
             screen == Screen.HOME -> HomeScreen(d, goals, now, allow) { screen = it }
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
-            screen == Screen.GOALS -> GoalsScreen(goals, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted, allow, { goals = it }, home)
+            screen == Screen.GOALS -> GoalsScreen(goals, d.rides, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted, allow, { goals = it }, home)
             screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, home)
             else -> RidesScreen(screen, d.rides, goals, now, home)
         }

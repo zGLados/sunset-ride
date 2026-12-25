@@ -1,0 +1,39 @@
+package io.github.zglados.sunsetride
+
+import java.time.Duration
+import java.time.Instant
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+private const val WEEKS = 8L
+private const val MIN_WEEKS = 3
+private const val MIN_RIDES = 5
+
+/**
+ * Goals that fit the last 8 weeks, or null with too few rides. Weeks without a ride are left out,
+ * so a holiday does not pull the goals down.
+ */
+fun suggestGoals(rides: List<Ride>, now: Instant): Goals? {
+    val counting = rides.filter { it.minutes >= Rules.MIN_MINUTES }
+    val weeks = (0 until WEEKS).map { sevenDays(counting, now, it) }.filter { it.isNotEmpty() }
+    val recent = weeks.flatten().sortedBy { it.start }
+    if (weeks.size < MIN_WEEKS || recent.size < MIN_RIDES) return null
+
+    // A typical week plus 10 percent, in steps of 10 km
+    val km = (median(weeks.map { week -> week.sumOf { it.km ?: 0.0 } }) * 1.1 / 10).roundToInt() * 10
+    // Long enough for 8 of 10 usual breaks, in steps of 12 hours
+    val breaks = recent.zipWithNext { a, b -> Duration.between(a.start, b.start).toMinutes() / 60.0 - a.minutes / 60.0 }.sorted()
+    val usual = breaks[ceil(breaks.size * .8).toInt() - 1]
+    val window = ceil((usual - Rules.REST_HOURS) / 12).toInt() * 12
+    return Goals(
+        km.coerceIn(Goals.KM),
+        window.coerceIn(Goals.WINDOW),
+        median(weeks.map { it.size.toDouble() }).toInt().coerceIn(Goals.RIDES),
+    )
+}
+
+private fun median(values: List<Double>): Double {
+    val sorted = values.sorted()
+    val middle = sorted.size / 2
+    return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2
+}

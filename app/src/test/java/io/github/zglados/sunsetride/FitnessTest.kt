@@ -51,6 +51,23 @@ class FitnessTest {
     }
 
     @Test
+    fun suggestedGoals() {
+        // 3 rides of 20 km in each of 6 weeks, 2 or 3 days apart; none in the 2 weeks before
+        val rides = (0 until 6L).flatMap { week -> listOf(1L, 3L, 5L).map { ride((week * 7 + it) * 24) } }
+        val goals = suggestGoals(rides, now)!!
+        assertEquals(70, goals.km) // 60 km plus 10 percent, rounded
+        assertEquals(3, goals.ridesPerWeek)
+        assertEquals(48, goals.windowHours) // 3 days minus the ride and 24 hours of rest
+        assertEquals(Phase.OPEN, fitness(rides, rides[0].start.plus(Duration.ofHours(72)), goals).phase)
+        // A holiday week does not lower the distance
+        assertEquals(70, suggestGoals(rides.filter { it !in rides.subList(3, 6) }, now)!!.km)
+        assertNull(suggestGoals(rides.take(6), now)) // only 2 weeks
+        assertNull(suggestGoals(emptyList(), now))
+        // Without distances the goal stays inside its limits
+        assertEquals(Goals.KM.first, suggestGoals(rides.map { it.copy(km = null) }, now)!!.km)
+    }
+
+    @Test
     fun savedProgressGivesTheSameResultLater() {
         val rides = List(10) { ride(it * 50L + 2) }
         val saved = progress(rides, now)
