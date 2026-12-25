@@ -8,9 +8,21 @@ Android app idea for cyclists: rides and body weight from Health Connect, shown 
 
 ## Status
 
-There is no Android app yet, only the clickable prototype. Open [`prototype/index.html`](prototype/index.html) in a browser.
+- **Prototype:** open [`prototype/index.html`](prototype/index.html) in a browser.
+- **Test app:** lists the workouts and weigh-ins that can be read from Health Connect. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads data and has no internet permission.
 
-Planned:
+## Build
+
+You need JDK 17 and the Android SDK (platform 36).
+
+```sh
+./gradlew :app:assembleRelease             # APK in app/build/outputs/apk/release/
+./gradlew :app:connectedDebugAndroidTest   # test on an emulator, writes sample data to Health Connect
+```
+
+GitHub Actions runs both on every push of code. A `v*` tag publishes the APK as a pre-release.
+
+## Plan
 
 1. Version 1 reads rides (recorded with Strava, for example) and weight from Health Connect.
 2. Version 2 can record rides itself.

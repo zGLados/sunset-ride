@@ -1,0 +1,105 @@
+package io.github.zglados.sunsetride
+
+import android.content.Context
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ElevationGainedRecord
+import androidx.health.connect.client.records.ExerciseRouteResult
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SpeedRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import java.time.Duration
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import kotlin.reflect.KClass
+
+/** One workout. A null value means that the source app did not deliver it (or access was denied). */
+data class Workout(
+    val start: Instant,
+    val minutes: Long,
+    val type: Int,
+    val title: String?,
+    val source: String,
+    val km: Double?,
+    val climbMeters: Double?,
+    val totalKcal: Double?,
+    val activeKcal: Double?,
+    val speedSamples: Int?,
+    val heartRateSamples: Int?,
+    val hasRoute: Boolean,
+)
+
+data class WeighIn(val time: Instant, val kg: Double, val source: String)
+
+data class Snapshot(val workouts: List<Workout>?, val weighIns: List<WeighIn>?)
+
+/** Reads workouts and weight from Health Connect. Never writes. */
+class HealthData(private val context: Context) {
+    private val client by lazy { HealthConnectClient.getOrCreate(context) }
+
+    fun status(): Int = HealthConnectClient.getSdkStatus(context)
+
+    suspend fun granted(): Set<String> = client.permissionController.getGrantedPermissions()
+
+    suspend fun load(days: Long = 90): Snapshot {
+        val granted = granted()
+        val range = TimeRangeFilter.after(Instant.now().minus(days, ChronoUnit.DAYS))
+        val workouts = read(ExerciseSessionRecord::class, range, granted, limit = 20)?.map { workout(it, granted) }
+        val weighIns = read(WeightRecord::class, range, granted, limit = 30)
+            ?.map { WeighIn(it.time, it.weight.inKilograms, it.metadata.dataOrigin.packageName) }
+        return Snapshot(workouts, weighIns)
+    }
+
+    private suspend fun workout(session: ExerciseSessionRecord, granted: Set<String>): Workout {
+        val origin = session.metadata.dataOrigin
+        val range = TimeRangeFilter.between(session.startTime, session.endTime)
+        // Only values from the app that recorded the workout, so other apps do not count twice.
+        suspend fun <T : Record> values(type: KClass<T>): List<T>? =
+            read(type, range, granted)?.filter { it.metadata.dataOrigin == origin }?.ifEmpty { null }
+
+        return Workout(
+            start = session.startTime,
+            minutes = Duration.between(session.startTime, session.endTime).toMinutes(),
+            type = session.exerciseType,
+            title = session.title,
+            source = origin.packageName,
+            km = values(DistanceRecord::class)?.sumOf { it.distance.inKilometers },
+            climbMeters = values(ElevationGainedRecord::class)?.sumOf { it.elevation.inMeters },
+            totalKcal = values(TotalCaloriesBurnedRecord::class)?.sumOf { it.energy.inKilocalories },
+            activeKcal = values(ActiveCaloriesBurnedRecord::class)?.sumOf { it.energy.inKilocalories },
+            speedSamples = values(SpeedRecord::class)?.sumOf { it.samples.size },
+            heartRateSamples = values(HeartRateRecord::class)?.sumOf { it.samples.size },
+            hasRoute = session.exerciseRouteResult !is ExerciseRouteResult.NoData,
+        )
+    }
+
+    /** Newest records first; null without permission. */
+    private suspend fun <T : Record> read(
+        type: KClass<T>,
+        range: TimeRangeFilter,
+        granted: Set<String>,
+        limit: Int = 1000,
+    ): List<T>? {
+        if (HealthPermission.getReadPermission(type) !in granted) return null
+        return client.readRecords(
+            ReadRecordsRequest(type, range, ascendingOrder = false, pageSize = limit),
+        ).records
+    }
+
+    companion object {
+        private val types = listOf(
+            ExerciseSessionRecord::class, DistanceRecord::class, ElevationGainedRecord::class,
+            SpeedRecord::class, TotalCaloriesBurnedRecord::class, ActiveCaloriesBurnedRecord::class,
+            HeartRateRecord::class, WeightRecord::class,
+        )
+        val readPermissions: Set<String> = types.map { HealthPermission.getReadPermission(it) }.toSet()
+        val requested: Set<String> = readPermissions + HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+    }
+}

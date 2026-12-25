@@ -1,0 +1,81 @@
+name: Android
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**", "prototype/**"]
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:assembleRelease :app:lintRelease --stacktrace
+      - name: Check that the APK is read-only and offline
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          perms=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2" dump permissions "$apk")
+          echo "$perms"
+          if echo "$perms" | grep -E 'INTERNET|health\.WRITE_'; then exit 1; fi
+          mkdir out && cp "$apk" out/sunset-ride-test.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: out/, retention-days: 7 }
+
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 400 > logcat.txt; exit 1; }
+            adb pull /sdcard/Download/screen.png screen.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: emulator
+          path: |
+            screen.png
+            logcat.txt
+            app/build/reports/androidTests/
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: apk, path: out }
+      - run: gh release create "$GITHUB_REF_NAME" out/sunset-ride-test.apk --prerelease --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
