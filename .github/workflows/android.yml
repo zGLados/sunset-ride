@@ -72,8 +72,9 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 400 > logcat.txt; exit 1; }
-            mkdir -p screens && for s in home rides distance consistency weight goals data widget; do adb pull /sdcard/Download/app-$s.png screens/; done
+            mkdir -p screens && for s in home rides distance consistency weight records goals data widget paused pause; do adb pull /sdcard/Download/app-$s.png screens/; done
             .github/test-goals-survive.sh
+            .github/test-reminder.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -69,6 +69,9 @@ object Icons {
     const val CLOCK = "M12,3a9,9 0 1,0 9,9M12,7v5l3,2"
     const val TARGET = "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M8,12a4,4 0 1,0 8,0a4,4 0 1,0 -8,0M12,1v4M12,19v4M1,12h4M19,12h4"
     const val BACK = "M15,5l-7,7l7,7"
+    const val TROPHY = "M7,4h10v5a5,5 0 0,1 -10,0zM7,5.5h-4v1a4,4 0 0,0 4,4M17,5.5h4v1a4,4 0 0,1 -4,4M12,14v6M8,20h8"
+    const val PAUSE = "M8,5v14M16,5v14"
+    const val BELL = "M6,17v-6a6,6 0 0,1 12,0v6l2,1h-16l2,-1M10,21h4M12,3v2"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }
 
@@ -176,11 +179,6 @@ fun Heading(text: String) =
 
 @Composable
 fun Note(text: String) = Card("Note", Warn) { Text(text, color = Ink) }
-
-internal const val MISSING = "not delivered"
-
-fun number(value: Double?, digits: Int, unit: String) =
-    value?.let { String.format(Locale.UK, "%,.${digits}f %s", it, unit) } ?: MISSING
 
 fun duration(minutes: Long) = if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
 

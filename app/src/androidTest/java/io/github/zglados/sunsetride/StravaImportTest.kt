@@ -35,6 +35,13 @@ class StravaImportTest {
         *(HealthData.requested + listOf("EXERCISE", "WEIGHT").map { "android.permission.health.WRITE_$it" }).toTypedArray(),
     )
 
+    private fun shot(name: String) {
+        Thread.sleep(2500)
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand("screencap -p /sdcard/Download/app-$name.png").close()
+        Thread.sleep(1500)
+    }
+
     @Test
     fun importedRideCountsOnce() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -95,13 +102,10 @@ class StravaImportTest {
             Thread.sleep(5000)
             for (screen in Screen.entries) {
                 app.onActivity { it.screen = screen }
-                Thread.sleep(2500)
-                InstrumentationRegistry.getInstrumentation().uiAutomation
-                    .executeShellCommand("screencap -p /sdcard/Download/app-${screen.name.lowercase()}.png").close()
-                Thread.sleep(1500)
+                shot(screen.name.lowercase())
             }
         }
-        // The widget in its four states, drawn like on a home screen
+        // The widget in its five states, drawn like on a home screen
         val now = Instant.now()
         ActivityScenario.launch(MainActivity::class.java).use { app ->
             app.onActivity { activity ->
@@ -115,13 +119,25 @@ class StravaImportTest {
                     val view = RideWidget.views(activity, progress.at(now, Goals())).apply(activity, list)
                     list.addView(view, LinearLayout.LayoutParams(800, 260).apply { bottomMargin = 40 })
                 }
+                val paused = Progress(60.0, now.minus(60, ChronoUnit.HOURS)).at(now, Goals(), listOf(Pause(now.minus(9, ChronoUnit.HOURS), null)))
+                list.addView(RideWidget.views(activity, paused).apply(activity, list), LinearLayout.LayoutParams(800, 260))
                 activity.setContentView(list)
             }
-            Thread.sleep(2000)
-            InstrumentationRegistry.getInstrumentation().uiAutomation
-                .executeShellCommand("screencap -p /sdcard/Download/app-widget.png").close()
-            Thread.sleep(1500)
+            shot("widget")
         }
+        // A running pause, and the reminder settings
+        val store = Store(context)
+        store.pauses = listOf(Pause(now.minus(20, ChronoUnit.MINUTES), null))
+        store.reminder = Reminder(on = true)
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            Thread.sleep(5000)
+            shot("paused")
+            app.onActivity { it.screen = Screen.RIDES }
+            shot("pause")
+        }
+        assertEquals("No ride since the pause began", null, store.pauses.single().end)
+        store.pauses = emptyList()
+        store.reminder = Reminder()
         dao.deleteAll()
         assertTrue(dao.all().isEmpty())
     }

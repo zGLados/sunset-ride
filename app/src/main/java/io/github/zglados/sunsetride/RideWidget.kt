@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
-import androidx.health.connect.client.permission.HealthPermission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,23 +32,16 @@ class RideWidget : AppWidgetProvider() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                if (withTimeoutOrNull(8_000) { readNewRides(app) } == true) show(app)
+                if (withTimeoutOrNull(8_000) { readNewRides(app) } == true) {
+                    show(app)
+                    Reminders.plan(app)
+                }
             } catch (e: Exception) {
                 Log.w("RideWidget", "Could not read new rides", e)
             } finally {
                 pending.finish()
             }
         }
-    }
-
-    private suspend fun readNewRides(context: Context): Boolean {
-        val health = HealthData(context)
-        if (!health.canReadInBackground()) return false
-        if (HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND !in health.granted()) return false
-        val rides = mergeRides(health.bikeRides(details = false), RideDatabase.get(context).strava().all())
-        val store = Store(context)
-        store.progress = progress(rides, Instant.now(), store.goals)
-        return true
     }
 
     companion object {
@@ -59,7 +51,7 @@ class RideWidget : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, RideWidget::class.java))
             if (ids.isEmpty()) return
             val store = Store(context)
-            manager.updateAppWidget(ids, views(context, store.progress.at(Instant.now(), store.goals)))
+            manager.updateAppWidget(ids, views(context, store.progress.at(Instant.now(), store.goals, store.pauses)))
         }
 
         internal fun views(context: Context, fitness: Fitness): RemoteViews {
@@ -70,6 +62,7 @@ class RideWidget : AppWidgetProvider() {
                 Phase.REST -> "Rest and recover" to "Window opens $until"
                 Phase.OPEN -> "${timeLeft(fitness.left)} left" to "Ride by $until"
                 Phase.MISSED -> "Window missed" to "Losing ${Rules.LOSS_PER_DAY.toInt()} points a day"
+                Phase.PAUSED -> "Paused" to "Since ${date(fitness.pausedSince!!, "EEE d MMM")}"
             }
             return RemoteViews(context.packageName, R.layout.ride_widget).apply {
                 setTextViewText(R.id.level, "Level ${fitness.level}/4")
@@ -96,7 +89,7 @@ class RideWidget : AppWidgetProvider() {
             }
             val edge = line / 2
             canvas.drawArc(edge, edge, size - edge, size - edge, 0f, 360f, false, paint)
-            paint.color = if (fitness.phase == Phase.REST) android.graphics.Color.WHITE else Mint.toArgb()
+            paint.color = if (fitness.phase == Phase.REST || fitness.phase == Phase.PAUSED) android.graphics.Color.WHITE else Mint.toArgb()
             canvas.drawArc(edge, edge, size - edge, size - edge, -90f, fitness.levelProgress * 360, false, paint)
             paint.color = Mint.toArgb()
             paint.strokeWidth = 2f

@@ -52,7 +52,10 @@ private val Grid = Color(0xFF383338)
 
 /** History behind the three fitness cards. They differ in rule, colour and first metric. */
 @Composable
-fun RidesScreen(screen: Screen, rides: List<Ride>, goals: Goals, now: Instant, onBack: () -> Unit) {
+fun RidesScreen(
+    screen: Screen, rides: List<Ride>, goals: Goals, pauses: List<Pause>, now: Instant,
+    onPauses: (List<Pause>) -> Unit, onBack: () -> Unit,
+) {
     val color = when (screen) {
         Screen.DISTANCE -> Rose
         Screen.CONSISTENCY -> Violet
@@ -68,12 +71,18 @@ fun RidesScreen(screen: Screen, rides: List<Ride>, goals: Goals, now: Instant, o
     var metric by remember(screen) { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }
     Page(title, onBack) {
         item { Text(rule, color = Soft, modifier = Modifier.padding(horizontal = 6.dp)) }
+        if (screen == Screen.RIDES && rides.isNotEmpty()) item { PauseCard(pauses, rides, now, onPauses) }
         item { Choice(listOf(false to "Weeks", true to "Months"), monthly) { monthly = it } }
         item { Choice(Metric.entries.map { it to it.label }, metric) { metric = it } }
         item { BarChart(bars(rides, now, monthly, metric, ZoneId.systemDefault()), metric, color) }
         item { Heading("Latest rides") }
         if (rides.isEmpty()) item { Text("No rides yet.", color = Ink, modifier = Modifier.padding(6.dp)) }
         items(rides.take(50)) { RideRow(it) }
+        val past = pauses.filter { it.end != null }.sortedByDescending { it.start }
+        if (screen == Screen.RIDES && past.isNotEmpty()) {
+            item { Heading("Past pauses") }
+            items(past) { pause -> PastPause(pause) { onPauses(pauses - pause) } }
+        }
     }
 }
 

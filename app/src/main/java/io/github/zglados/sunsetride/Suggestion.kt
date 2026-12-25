@@ -1,6 +1,5 @@
 package io.github.zglados.sunsetride
 
-import java.time.Duration
 import java.time.Instant
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -13,7 +12,7 @@ private const val MIN_RIDES = 5
  * Goals that fit the last 8 weeks, or null with too few rides. Weeks without a ride are left out,
  * so a holiday does not pull the goals down.
  */
-fun suggestGoals(rides: List<Ride>, now: Instant): Goals? {
+fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList()): Goals? {
     val counting = rides.filter { it.minutes >= Rules.MIN_MINUTES }
     val weeks = (0 until WEEKS).map { sevenDays(counting, now, it) }.filter { it.isNotEmpty() }
     val recent = weeks.flatten().sortedBy { it.start }
@@ -22,7 +21,7 @@ fun suggestGoals(rides: List<Ride>, now: Instant): Goals? {
     // A typical week plus 10 percent, in steps of 10 km
     val km = (median(weeks.map { week -> week.sumOf { it.km ?: 0.0 } }) * 1.1 / 10).roundToInt() * 10
     // Long enough for 8 of 10 usual breaks, in steps of 12 hours
-    val breaks = recent.zipWithNext { a, b -> Duration.between(a.start, b.start).toMinutes() / 60.0 - a.minutes / 60.0 }.sorted()
+    val breaks = recent.zipWithNext { a, b -> activeTime(a.end, b.start, pauses).toMinutes() / 60.0 }.sorted()
     val usual = breaks[ceil(breaks.size * .8).toInt() - 1]
     val window = ceil((usual - Rules.REST_HOURS) / 12).toInt() * 12
     return Goals(

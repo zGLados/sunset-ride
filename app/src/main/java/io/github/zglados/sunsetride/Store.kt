@@ -7,7 +7,7 @@ import java.time.Instant
 
 /**
  * Two files on purpose: Android may back up the goals to the user's Google account (see backup_rules.xml),
- * but never the progress, because it holds the time of the last ride.
+ * but never the widget file: it holds the last ride, and pauses can tell when the user was ill.
  */
 class Store(context: Context) {
     private val saved = context.applicationContext.getSharedPreferences("goals", Context.MODE_PRIVATE)
@@ -35,6 +35,37 @@ class Store(context: Context) {
             putFloat("points", value.points.toFloat())
             putLong("lastEnd", value.lastEnd?.epochSecond ?: 0)
         }
+
+    var pauses: List<Pause>
+        get() = pausesFromText(widget.getString("pauses", "")!!)
+        set(value) = widget.edit { putString("pauses", pausesToText(value)) }
+
+    var reminder: Reminder
+        get() {
+            val standard = Reminder()
+            return Reminder(
+                widget.getBoolean("reminder", standard.on),
+                widget.getInt("leadHours", standard.leadHours),
+                widget.getInt("quietFrom", standard.quietFrom).coerceIn(0, 23),
+                widget.getInt("quietTo", standard.quietTo).coerceIn(0, 23),
+            )
+        }
+        set(value) = widget.edit {
+            putBoolean("reminder", value.on)
+            putInt("leadHours", value.leadHours)
+            putInt("quietFrom", value.quietFrom)
+            putInt("quietTo", value.quietTo)
+        }
+
+    /** End of the ride whose window already got its reminder. */
+    var remindedAfter: Instant?
+        get() = widget.getLong("remindedAfter", 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)
+        set(value) = widget.edit { putLong("remindedAfter", value?.epochSecond ?: 0) }
+
+    /** Badges the user has already seen on the records screen. */
+    var seenBadges: Set<String>
+        get() = widget.getStringSet("seenBadges", emptySet())!!.toSet()
+        set(value) = widget.edit { putStringSet("seenBadges", value) }
 
     init {
         // Up to v0.0.1-test.4 the progress was in the goals file.

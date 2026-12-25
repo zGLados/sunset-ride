@@ -25,7 +25,7 @@ data class Goals(val km: Int = 80, val windowHours: Int = 48, val ridesPerWeek: 
     }
 }
 
-enum class Phase { NONE, REST, OPEN, MISSED }
+enum class Phase { NONE, REST, OPEN, MISSED, PAUSED }
 
 data class Fitness(
     val phase: Phase,
@@ -37,17 +37,24 @@ data class Fitness(
     val left: Duration,
     /** How much of the workout window is left, 1 to 0. */
     val windowLeft: Float,
+    /** Start of the running pause. */
+    val pausedSince: Instant? = null,
 ) {
-    val level: Int get() = (points / 25).toInt().coerceIn(0, 3) + 1
+    val level: Int get() = levelOf(points)
     val levelProgress: Float get() = if (points >= 100) 1f else (points % 25 / 25).toFloat()
 }
 
+fun levelOf(points: Double) = (points / 25).toInt().coerceIn(0, 3) + 1
+
 /** Points right after the last counting ride. Enough to know the level at any later time. */
 data class Progress(val points: Double, val lastEnd: Instant?) {
-    fun at(now: Instant, goals: Goals): Fitness {
+    fun at(now: Instant, goals: Goals, pauses: List<Pause> = emptyList()): Fitness {
+        val points = pointsAt(now, goals, pauses)
         if (lastEnd == null) return Fitness(Phase.NONE, 0.0, null, Duration.ZERO, 0f)
-        val restEnd = lastEnd.plus(Duration.ofHours(Rules.REST_HOURS))
-        val windowEnd = restEnd.plus(Duration.ofHours(goals.windowHours.toLong()))
+        pauses.firstOrNull { it.end == null }?.let {
+            return Fitness(Phase.PAUSED, points, null, Duration.ZERO, 0f, it.start)
+        }
+        val (restEnd, windowEnd) = window(goals, pauses)!!
         val phase = when {
             now < restEnd -> Phase.REST
             now < windowEnd -> Phase.OPEN
@@ -59,31 +66,39 @@ data class Progress(val points: Double, val lastEnd: Instant?) {
             else -> null
         }
         return Fitness(
-            phase, pointsAt(now, goals), until, until?.let { Duration.between(now, it) } ?: Duration.ZERO,
+            phase, points, until, until?.let { Duration.between(now, it) } ?: Duration.ZERO,
             (Duration.between(now, windowEnd).toMinutes() / (goals.windowHours * 60f)).coerceIn(0f, 1f),
         )
     }
 
-    fun pointsAt(time: Instant, goals: Goals): Double {
+    /** Start and end of the workout window after the last ride; only meaningful without a running pause. */
+    fun window(goals: Goals, pauses: List<Pause>): Pair<Instant, Instant>? = lastEnd?.let {
+        afterActive(it, Duration.ofHours(Rules.REST_HOURS), pauses) to
+            afterActive(it, Duration.ofHours(Rules.REST_HOURS + goals.windowHours), pauses)
+    }
+
+    fun pointsAt(time: Instant, goals: Goals, pauses: List<Pause> = emptyList()): Double {
         val end = lastEnd ?: return points
-        val over = Duration.between(end, time).minus(Duration.ofHours(Rules.REST_HOURS + goals.windowHours))
+        val over = activeTime(end, time, pauses).minus(Duration.ofHours(Rules.REST_HOURS + goals.windowHours))
         if (over.isNegative) return points
         return (points - over.toMinutes() / 1440.0 * Rules.LOSS_PER_DAY).coerceAtLeast(0.0)
     }
+
+    /** Progress after one more counting ride. */
+    fun plus(ride: Ride, goals: Goals, pauses: List<Pause>) = Progress(
+        (pointsAt(ride.start, goals, pauses) + ride.minutes / Rules.MINUTES_PER_POINT).coerceAtMost(100.0),
+        maxOf(lastEnd ?: ride.end, ride.end),
+    )
 }
 
-private val Ride.end: Instant get() = start.plusSeconds(minutes * 60)
+internal val Ride.end: Instant get() = start.plusSeconds(minutes * 60)
 
-fun progress(rides: List<Ride>, now: Instant, goals: Goals = Goals()): Progress =
+fun progress(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Progress =
     rides.filter { it.minutes >= Rules.MIN_MINUTES && it.start <= now }.sortedBy { it.start }
-        .fold(Progress(0.0, null)) { before, ride ->
-            Progress(
-                (before.pointsAt(ride.start, goals) + ride.minutes / Rules.MINUTES_PER_POINT).coerceAtMost(100.0),
-                maxOf(before.lastEnd ?: ride.end, ride.end),
-            )
-        }
+        .fold(Progress(0.0, null)) { before, ride -> before.plus(ride, goals, pauses) }
 
-fun fitness(rides: List<Ride>, now: Instant, goals: Goals = Goals()): Fitness = progress(rides, now, goals).at(now, goals)
+fun fitness(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Fitness =
+    progress(rides, now, goals, pauses).at(now, goals, pauses)
 
 /** For example "1d 3h" or "5h 20m". */
 fun timeLeft(time: Duration): String {
@@ -98,10 +113,19 @@ fun sevenDays(rides: List<Ride>, now: Instant, weeksAgo: Long = 0): List<Ride> {
     return rides.filter { it.start > start && it.start <= end }
 }
 
-fun weeksInARow(rides: List<Ride>, now: Instant, goals: Goals = Goals()): Int {
+/** Weeks with a pause are skipped if they are short of rides: they neither count nor end the row. */
+fun weeksInARow(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Int {
     val counting = rides.filter { it.minutes >= Rules.MIN_MINUTES }
-    return generateSequence(0L) { it + 1 }
-        .takeWhile { sevenDays(counting, now, it).size >= goals.ridesPerWeek }.count()
+    var row = 0
+    var week = 0L
+    while (true) {
+        val end = now.minus(Duration.ofDays(7 * week))
+        when {
+            sevenDays(counting, now, week).size >= goals.ridesPerWeek -> row++
+            pauses.none { it.touches(end.minus(Duration.ofDays(7)), end) } -> return row
+        }
+        week++
+    }
 }
 
 enum class Metric(val label: String) { DISTANCE("Distance"), TIME("Time"), CALORIES("Calories") }

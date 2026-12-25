@@ -3,6 +3,7 @@
     <string name="app_name">Sunset Ride</string>
     <string name="widget_name">Workout window</string>
     <string name="widget_description">Your level and the time left for the next ride</string>
+    <string name="reminder_channel">Workout window reminder</string>
     <color name="mint">#9CF0CE</color>
     <color name="ink">#F3EFF2</color>
     <color name="soft">#B3ABB1</color>

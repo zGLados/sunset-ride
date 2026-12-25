@@ -20,8 +20,9 @@ import androidx.health.connect.client.permission.HealthPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.Instant
+import java.time.ZoneId
 
-enum class Screen { HOME, RIDES, DISTANCE, CONSISTENCY, WEIGHT, GOALS, DATA }
+enum class Screen { HOME, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, DATA }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -58,6 +59,9 @@ class MainActivity : ComponentActivity() {
     private fun App(health: HealthData, dao: StravaRideDao, store: Store) {
         var data by remember { mutableStateOf<AppData?>(null) }
         var goals by remember { mutableStateOf(store.goals) }
+        var pauses by remember { mutableStateOf(store.pauses) }
+        var reminder by remember { mutableStateOf(store.reminder) }
+        var seenBadges by remember { mutableStateOf(store.seenBadges) }
         var now by remember { mutableStateOf(Instant.now()) }
         val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { refresh++ }
 
@@ -76,14 +80,24 @@ class MainActivity : ComponentActivity() {
                     data?.weighIns.orEmpty(), "Health Connect: ${e.message}",
                 )
             }
+            pauses = store.pauses // a ride may have ended the pause in the background
             now = Instant.now()
         }
-        LaunchedEffect(data, goals) {
+        LaunchedEffect(data, goals, pauses, reminder) {
             val current = data ?: return@LaunchedEffect
             store.goals = goals
             // After a failed read the widget keeps its last known state.
-            if (current.error == null) store.progress = progress(current.rides, Instant.now(), goals)
+            if (current.error == null) {
+                val ended = endPauses(pauses, current.rides)
+                if (ended != pauses) {
+                    store.pauses = ended
+                    pauses = ended
+                    return@LaunchedEffect // runs again with the new pauses
+                }
+                store.progress = progress(current.rides, Instant.now(), goals, pauses)
+            }
             RideWidget.show(applicationContext)
+            Reminders.plan(applicationContext)
         }
         LaunchedEffect(Unit) {
             while (true) {
@@ -95,14 +109,30 @@ class MainActivity : ComponentActivity() {
         val allow = { ask.launch(health.permissionsToRequest()) }
         BackHandler(enabled = screen != Screen.HOME, onBack = home)
 
+        val changePauses = { new: List<Pause> ->
+            store.pauses = new
+            pauses = new
+            now = Instant.now()
+        }
         val d = data
+        val records = remember(d, goals, pauses) { records(d?.rides.orEmpty(), goals, pauses, ZoneId.systemDefault()) }
         when {
             d == null -> Loading()
-            screen == Screen.HOME -> HomeScreen(d, goals, now, allow) { screen = it }
+            screen == Screen.HOME -> HomeScreen(d, goals, pauses, records, records.earned.filter { it.id !in seenBadges }, now, allow) { screen = it }
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
-            screen == Screen.GOALS -> GoalsScreen(goals, d.rides, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted, allow, { goals = it }, home)
+            screen == Screen.GOALS -> GoalsScreen(
+                goals, d.rides, pauses, reminder, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted,
+                allow, { goals = it }, { store.reminder = it; reminder = it }, home,
+            )
+            screen == Screen.RECORDS -> {
+                RecordsScreen(records, home)
+                LaunchedEffect(records) {
+                    store.seenBadges = seenBadges + records.earned.map { it.id }
+                    seenBadges = store.seenBadges
+                }
+            }
             screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, home)
-            else -> RidesScreen(screen, d.rides, goals, now, home)
+            else -> RidesScreen(screen, d.rides, goals, pauses, now, changePauses, home)
         }
     }
 }

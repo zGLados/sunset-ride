@@ -39,8 +39,11 @@ fun Loading() = Box(Modifier.fillMaxSize().background(Background), contentAlignm
 }
 
 @Composable
-fun HomeScreen(data: AppData, goals: Goals, now: Instant, onAllow: () -> Unit, open: (Screen) -> Unit) {
-    val fitness = fitness(data.rides, now, goals)
+fun HomeScreen(
+    data: AppData, goals: Goals, pauses: List<Pause>, records: Records, newBadges: List<Badge>, now: Instant,
+    onAllow: () -> Unit, open: (Screen) -> Unit,
+) {
+    val fitness = fitness(data.rides, now, goals, pauses)
     val week = sevenDays(data.rides, now)
     Column(Modifier.fillMaxSize().background(Background)) {
         Header(fitness.phase)
@@ -58,6 +61,13 @@ fun HomeScreen(data: AppData, goals: Goals, now: Instant, onAllow: () -> Unit, o
                     }
                 }
             }
+            if (newBadges.isNotEmpty()) {
+                item {
+                    Card(if (newBadges.size == 1) "New badge" else "${newBadges.size} new badges", Sand, { open(Screen.RECORDS) }) {
+                        Text(if (newBadges.size == 1) newBadges[0].title else "Tap to see what your rides have earned.", color = Ink)
+                    }
+                }
+            }
             item { Heading("Fitness") }
             item { RideWorkout(fitness) { open(Screen.RIDES) } }
             item {
@@ -67,9 +77,15 @@ fun HomeScreen(data: AppData, goals: Goals, now: Instant, onAllow: () -> Unit, o
                 }
             }
             item {
-                val weeks = weeksInARow(data.rides, now, goals)
+                val weeks = weeksInARow(data.rides, now, goals, pauses)
                 Card("Consistency", Violet, { open(Screen.CONSISTENCY) }, { Ring(weeks / 4f, Violet, Icons.CALENDAR) }) {
                     Text(if (weeks == 1) "1 week in a row" else "$weeks weeks in a row", color = Ink)
+                }
+            }
+            item {
+                Card("Records", Sand, { open(Screen.RECORDS) }, { IconSpot(Icons.TROPHY, Sand) }) {
+                    Text(records.longest?.let { "Longest ride: ${number(it.km, 1, "km")}" } ?: "No rides yet", color = Ink)
+                    Text("${records.earned.size} of ${records.badges.size} badges", color = Soft, fontSize = 14.sp)
                 }
             }
             item { Heading("Body & Energy") }
@@ -89,7 +105,7 @@ fun HomeScreen(data: AppData, goals: Goals, now: Instant, onAllow: () -> Unit, o
             item { Heading("Settings") }
             item {
                 Card("Goals & widget", Ink, { open(Screen.GOALS) }, { IconSpot(Icons.TARGET, Ink) }) {
-                    Text("${goals.km} km a week, ${goals.windowHours}-hour window", color = Soft)
+                    Text("${goals.km} km a week, ${goals.windowHours}-hour window, reminder", color = Soft)
                 }
             }
             item {
@@ -123,6 +139,7 @@ private fun Header(phase: Phase) = Row(
         Phase.REST -> "Recovering" to Soft
         Phase.OPEN -> "Ready to ride" to Good
         Phase.MISSED -> "Out of rhythm" to Warn
+        Phase.PAUSED -> "Taking a break" to Soft
     }
     Column(Modifier.weight(1f)) {
         Text("Rider", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
@@ -149,7 +166,7 @@ private fun RideWorkout(fitness: Fitness, onClick: () -> Unit) {
                 Text("Ride Workout", color = Mint, fontSize = 19.sp, fontWeight = FontWeight.Medium)
                 Text("Level ${fitness.level}/4", color = Ink)
             }
-            Ring(fitness.levelProgress, if (phase == Phase.REST) Color.White else Mint, Icons.BIKE, Mint)
+            Ring(fitness.levelProgress, if (phase == Phase.REST || phase == Phase.PAUSED) Color.White else Mint, Icons.BIKE, Mint)
         }
         val open = phase == Phase.OPEN
         val color = if (open) Mint else Ink
@@ -165,10 +182,18 @@ private fun RideWorkout(fitness: Fitness, onClick: () -> Unit) {
                         Phase.REST -> "Workout complete.\nRest and recover."
                         Phase.OPEN -> "Workout window, ${timeLeft(fitness.left)} left"
                         Phase.MISSED -> "Window missed. Losing ${Rules.LOSS_PER_DAY.toInt()} points a day."
+                        Phase.PAUSED -> "Paused since ${date(fitness.pausedSince!!, "EEE d MMM")}.\nYour level is safe."
                     },
                     color = color, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f),
                 )
-                LineIcon(if (phase == Phase.REST) Icons.CLOCK else Icons.HOURGLASS, color, 22.dp)
+                LineIcon(
+                    when (phase) {
+                        Phase.REST -> Icons.CLOCK
+                        Phase.PAUSED -> Icons.PAUSE
+                        else -> Icons.HOURGLASS
+                    },
+                    color, 22.dp,
+                )
             }
             if (open) {
                 val round = RoundedCornerShape(5.dp)

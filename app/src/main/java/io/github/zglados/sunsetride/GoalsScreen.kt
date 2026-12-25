@@ -1,7 +1,14 @@
 package io.github.zglados.sunsetride
 
+import android.Manifest
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,7 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,13 +36,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.Instant
+import java.util.Locale
 
 @Composable
-fun GoalsScreen(goals: Goals, rides: List<Ride>, now: Instant, background: Boolean, onAllow: () -> Unit, onChange: (Goals) -> Unit, onBack: () -> Unit) {
+fun GoalsScreen(
+    goals: Goals, rides: List<Ride>, pauses: List<Pause>, reminder: Reminder, now: Instant, background: Boolean,
+    onAllow: () -> Unit, onChange: (Goals) -> Unit, onReminder: (Reminder) -> Unit, onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val widgets = remember { AppWidgetManager.getInstance(context) }
     Page("Goals & widget", onBack) {
-        item { SuggestionCard(goals, suggestGoals(rides, now), onChange) }
+        item { SuggestionCard(goals, suggestGoals(rides, now, pauses), onChange) }
         item {
             Card("Weekly Distance", Rose) {
                 Text("Your goal for 7 days.", color = Soft)
@@ -54,6 +68,8 @@ fun GoalsScreen(goals: Goals, rides: List<Ride>, now: Instant, background: Boole
             }
         }
         if (goals != Goals()) item { Action("Back to the standard goals") { onChange(Goals()) } }
+        item { Heading("Reminder") }
+        item { ReminderCard(reminder, background, onAllow, onReminder) }
         item { Heading("Home screen widget") }
         item {
             Card("Workout window widget", Ink) {
@@ -89,14 +105,70 @@ private fun SuggestionCard(goals: Goals, suggestion: Goals?, onChange: (Goals) -
 }
 
 @Composable
+private fun ReminderCard(reminder: Reminder, background: Boolean, onAllow: () -> Unit, onChange: (Reminder) -> Unit) {
+    val context = LocalContext.current
+    var refused by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refused = !granted
+        if (granted) onChange(reminder.copy(on = true))
+    }
+    Card("Before the window ends", Mint) {
+        Text("One notification for each workout window. It can come a little late, because Android saves battery.", color = Soft)
+        if (reminder.on) {
+            Choice(Reminder.LEADS.map { it to "$it hours" }, reminder.leadHours) { onChange(reminder.copy(leadHours = it)) }
+            Text("Quiet from", color = Ink, modifier = Modifier.padding(top = 8.dp))
+            HourRow("quiet from", reminder.quietFrom) { onChange(reminder.copy(quietFrom = it)) }
+            Text("Quiet until", color = Ink, modifier = Modifier.padding(top = 8.dp))
+            HourRow("quiet until", reminder.quietTo) { onChange(reminder.copy(quietTo = it)) }
+            if (reminder.quietFrom == reminder.quietTo) Text("Same time: no quiet hours.", color = Soft)
+            if (!background) {
+                Text("Without background access the reminder can come although you have already been riding.", color = Soft)
+                Action("Allow background access", onClick = onAllow)
+            }
+        }
+        if (refused || reminder.on && !Reminders.allowed(context)) {
+            Text("Notifications are blocked for this app.", color = Warn)
+            Action("Open notification settings") {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
+        }
+        Action(if (reminder.on) "Turn off" else "Turn on", main = !reminder.on) {
+            val permission = Manifest.permission.POST_NOTIFICATIONS
+            when {
+                reminder.on -> onChange(reminder.copy(on = false))
+                Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED -> ask.launch(permission)
+                else -> onChange(reminder.copy(on = true))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HourRow(name: String, hour: Int, onChange: (Int) -> Unit) = StepRow(
+    name, String.format(Locale.UK, "%02d:00", hour), less = { onChange((hour + 23) % 24) }, more = { onChange((hour + 1) % 24) },
+)
+
+@Composable
 private fun Stepper(name: String, value: Int, unit: String, range: IntRange, step: Int, onChange: (Int) -> Unit) {
+    StepRow(
+        name, "$value $unit",
+        less = { onChange((value - step).coerceIn(range)) }.takeIf { value > range.first },
+        more = { onChange((value + step).coerceIn(range)) }.takeIf { value < range.last },
+    )
+}
+
+/** Two buttons around a value; a button without an action is off. */
+@Composable
+internal fun StepRow(name: String, label: String, less: (() -> Unit)?, more: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        StepButton("−", "Less $name", value > range.first) { onChange((value - step).coerceIn(range)) }
+        StepButton("−", "Less $name", less != null) { less?.invoke() }
         Text(
-            "$value $unit", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
+            label, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center, modifier = Modifier.weight(1f),
         )
-        StepButton("+", "More $name", value < range.last) { onChange((value + step).coerceIn(range)) }
+        StepButton("+", "More $name", more != null) { more?.invoke() }
     }
 }
 
