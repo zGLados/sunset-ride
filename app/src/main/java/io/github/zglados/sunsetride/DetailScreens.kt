@@ -65,7 +65,7 @@ fun RidesScreen(screen: Screen, rides: List<Ride>, now: Instant, onBack: () -> U
             "${Rules.REST_HOURS} hours of rest a ${Rules.WINDOW_HOURS}-hour window opens for the next one."
     }
     var monthly by remember { mutableStateOf(false) }
-    var metric by remember { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }
+    var metric by remember(screen) { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }
     Page(title, onBack) {
         item { Text(rule, color = Soft, modifier = Modifier.padding(horizontal = 6.dp)) }
         item { Choice(listOf(false to "Weeks", true to "Months"), monthly) { monthly = it } }

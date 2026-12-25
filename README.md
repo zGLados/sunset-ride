@@ -2,21 +2,26 @@
 
 Android app idea for cyclists: rides and body weight from Health Connect, shown with levels, progress rings and a workout window that runs out if you do not ride. The look is inspired by fitness apps on video game phones. Working title.
 
-![Design prototype with sample data: overview, ride history and weight trend](docs/images/prototype.png)
+![The app with sample data: overview with levels, ride history and weight trend](docs/images/app.png)
 
-*Design prototype with sample data, not the finished app.*
+*Screenshots from the Android emulator with sample data.*
 
 ## Status
 
-- **Prototype:** open [`prototype/index.html`](prototype/index.html) in a browser.
-- **Test app:** lists the workouts and weigh-ins that can be read from Health Connect. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads data and has no internet permission.
+Early test version. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads health data and has no internet permission.
+
+- **Ride Workout:** a ride of at least 15 minutes completes the workout. After 24 hours of rest a 48-hour window opens for the next ride. Miss it and your level drops slowly.
+- **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
+- **Weight:** 7-day average from the weigh-ins in Health Connect.
+
+Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
 
 ## Import old rides from Strava
 
-Health Connect may not hold rides from before you connected Strava. The test app can add them from Strava's account export:
+Health Connect may not hold rides from before you connected Strava. The app can add them from Strava's account export:
 
 1. Request the download of your data on the Strava website (account settings). Only use the download: the same page can also delete your account.
-2. Save the ZIP file on your phone and tap **Import Strava export**.
+2. Save the ZIP file on your phone and tap **Import & data**, then **Import Strava export**.
 3. Check the preview, then save.
 
 Only bike rides are imported (date, name, duration, distance, climb, calories). GPS tracks are not read. A ride that is also in Health Connect counts once, and importing again does not create duplicates. Everything stays on the phone. English and German exports are supported so far.
@@ -35,8 +40,8 @@ GitHub Actions runs all of them on every push of code. A `v*` tag publishes the 
 
 ## Plan
 
-1. Version 1 reads rides (recorded with Strava, for example) and weight from Health Connect.
-2. Version 2 can record rides itself.
+- Now: read rides (recorded with Strava, for example) and weight from Health Connect.
+- Later: record rides in the app itself.
 
 This is an independent fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Strava, and contains none of their assets.
 

@@ -112,7 +112,7 @@ fun ImportSection(imported: List<StravaRide>, healthRides: List<HealthRide>, onC
         if (years.isNotEmpty()) {
             Card("All rides", Mint) {
                 for ((year, rides) in years) {
-                    Line("$year", "${rides.size} rides, ${number(rides.sumOf { it.km ?: 0.0 }, 0, "km")}")
+                    Line("$year", "${rides.size} ${if (rides.size == 1) "ride" else "rides"}, ${number(rides.sumOf { it.km ?: 0.0 }, 0, "km")}")
                 }
             }
         }
