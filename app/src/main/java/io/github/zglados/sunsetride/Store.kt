@@ -13,17 +13,6 @@ class Store(context: Context) {
     private val saved = context.applicationContext.getSharedPreferences("goals", Context.MODE_PRIVATE)
     private val widget = context.applicationContext.getSharedPreferences("widget", Context.MODE_PRIVATE)
 
-    init {
-        // Up to v0.0.1-test.4 the progress was in the goals file.
-        if (saved.contains("lastEnd")) {
-            progress = readProgress(saved)
-            saved.edit {
-                remove("points")
-                remove("lastEnd")
-            }
-        }
-    }
-
     var goals: Goals
         get() {
             val standard = Goals()
@@ -46,6 +35,17 @@ class Store(context: Context) {
             putFloat("points", value.points.toFloat())
             putLong("lastEnd", value.lastEnd?.epochSecond ?: 0)
         }
+
+    init {
+        // Up to v0.0.1-test.4 the progress was in the goals file.
+        if (saved.contains("lastEnd")) {
+            progress = readProgress(saved)
+            saved.edit {
+                remove("points")
+                remove("lastEnd")
+            }
+        }
+    }
 
     private fun readProgress(prefs: SharedPreferences) = Progress(
         prefs.getFloat("points", 0f).toDouble(),
