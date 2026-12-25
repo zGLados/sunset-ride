@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -29,13 +27,10 @@ private val zipTypes = arrayOf("application/zip", "application/x-zip-compressed"
 
 /** Import of the Strava export with a preview, and the totals of all rides per year. */
 @Composable
-fun ImportSection(health: HealthData, healthReload: Int) {
+fun ImportSection(imported: List<StravaRide>, healthRides: List<HealthRide>, onChange: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dao = remember { RideDatabase.get(context).strava() }
-    var reload by remember { mutableIntStateOf(0) }
-    var imported by remember { mutableStateOf<List<StravaRide>>(emptyList()) }
-    var healthRides by remember { mutableStateOf<List<HealthRide>>(emptyList()) }
     var preview by remember { mutableStateOf<Preview?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -54,17 +49,6 @@ fun ImportSection(health: HealthData, healthReload: Int) {
             } finally {
                 busy = false
             }
-        }
-    }
-
-    LaunchedEffect(reload, healthReload) {
-        imported = dao.all()
-        try {
-            healthRides = health.bikeRides()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            message = "Health Connect: ${e.message}"
         }
     }
 
@@ -94,7 +78,7 @@ fun ImportSection(health: HealthData, healthReload: Int) {
                 Action(if (busy) "Reading…" else "Import Strava export", main = true, enabled = !busy) { pick.launch(zipTypes) }
                 if (imported.isNotEmpty()) {
                     Action(if (confirmDelete) "Tap again to delete" else "Delete imported rides", enabled = !busy) {
-                        if (confirmDelete) work { dao.deleteAll(); reload++ }
+                        if (confirmDelete) work { dao.deleteAll(); onChange() }
                         confirmDelete = !confirmDelete
                     }
                 }
@@ -117,7 +101,7 @@ fun ImportSection(health: HealthData, healthReload: Int) {
                     work {
                         dao.save(p.export.rides)
                         preview = null
-                        reload++
+                        onChange()
                     }
                 }
                 Action("Cancel", enabled = !busy) { preview = null }

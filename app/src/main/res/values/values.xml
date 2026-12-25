@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Sunset Ride Test</string>
+    <string name="app_name">Sunset Ride</string>
     <color name="bg">#1B191B</color>
     <color name="card">#0B090B</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">

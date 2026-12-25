@@ -27,6 +27,8 @@ data class Ride(
     val kcal: Double?,
 )
 
+data class WeighIn(val time: Instant, val kg: Double, val source: String)
+
 /** Same ride: starts at most 2 minutes apart and lasts about as long (total or moving time). */
 fun isSameRide(strava: StravaRide, health: HealthRide): Boolean {
     if (Duration.between(strava.start, health.start).abs() > Duration.ofMinutes(2)) return false

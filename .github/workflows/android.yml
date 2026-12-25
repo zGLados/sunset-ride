@@ -58,15 +58,13 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 400 > logcat.txt; exit 1; }
-            adb pull /sdcard/Download/screen.png screen.png
-            adb pull /sdcard/Download/import.png import.png
+            mkdir -p screens && for s in home rides distance consistency weight data; do adb pull /sdcard/Download/app-$s.png screens/; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: emulator
           path: |
-            screen.png
-            import.png
+            screens/
             logcat.txt
             app/build/reports/androidTests/
           retention-days: 7

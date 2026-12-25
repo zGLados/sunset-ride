@@ -36,8 +36,6 @@ data class Workout(
     val hasRoute: Boolean,
 )
 
-data class WeighIn(val time: Instant, val kg: Double, val source: String)
-
 data class Snapshot(val workouts: List<Workout>?, val weighIns: List<WeighIn>?)
 
 /** Reads workouts and weight from Health Connect. Never writes. */
@@ -78,6 +76,14 @@ class HealthData(private val context: Context) {
                 w.km, w.climbMeters, w.totalKcal ?: w.activeKcal,
             )
         }
+    }
+
+    /** Weigh-ins of the last year, newest first. */
+    suspend fun weighIns(): List<WeighIn> {
+        if (status() != HealthConnectClient.SDK_AVAILABLE) return emptyList()
+        val range = TimeRangeFilter.after(Instant.now().minus(365, ChronoUnit.DAYS))
+        return read(WeightRecord::class, range, granted()).orEmpty()
+            .map { WeighIn(it.time, it.weight.inKilograms, it.metadata.dataOrigin.packageName) }
     }
 
     private suspend fun workout(session: ExerciseSessionRecord, granted: Set<String>): Workout {

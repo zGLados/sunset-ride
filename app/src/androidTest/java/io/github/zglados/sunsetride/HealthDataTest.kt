@@ -7,7 +7,6 @@ import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Mass
-import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -58,13 +57,5 @@ class HealthDataTest {
         assertEquals(17.5, ride.km!!, 0.01)
         assertNull("Climb was not written", ride.climbMeters)
         assertEquals(79.8, data.weighIns!!.first { it.time == end }.kg, 0.01)
-
-        // The screen must open with real data; the workflow keeps a screenshot of it.
-        ActivityScenario.launch(MainActivity::class.java).use {
-            Thread.sleep(6000)
-            InstrumentationRegistry.getInstrumentation().uiAutomation
-                .executeShellCommand("screencap -p /sdcard/Download/screen.png").close()
-            Thread.sleep(3000)
-        }
     }
 }

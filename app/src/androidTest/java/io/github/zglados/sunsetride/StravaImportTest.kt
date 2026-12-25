@@ -2,7 +2,9 @@ package io.github.zglados.sunsetride
 
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.units.Mass
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,13 +23,14 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.math.sin
 
 /** Imports a made-up export twice, next to the same ride in Health Connect: it must count once. */
 @RunWith(AndroidJUnit4::class)
 class StravaImportTest {
     @get:Rule
     val permissions: GrantPermissionRule = GrantPermissionRule.grant(
-        *(HealthData.requested + "android.permission.health.WRITE_EXERCISE").toTypedArray(),
+        *(HealthData.requested + listOf("EXERCISE", "WEIGHT").map { "android.permission.health.WRITE_$it" }).toTypedArray(),
     )
 
     @Test
@@ -70,11 +73,31 @@ class StravaImportTest {
         assertEquals(health.size + 1, rides.size)
         assertEquals("Distance comes from the import", 21.4, rides.first { it.start == start }.km!!, 0.01)
 
-        ActivityScenario.launch(MainActivity::class.java).use {
-            Thread.sleep(6000)
-            InstrumentationRegistry.getInstrumentation().uiAutomation
-                .executeShellCommand("screencap -p /sdcard/Download/import.png").close()
-            Thread.sleep(3000)
+        // A few more made-up rides and weigh-ins, so the screenshots show the charts filled.
+        dao.save(
+            List(24) { i ->
+                val time = start.minus(2L + i * 3, ChronoUnit.DAYS).epochSecond
+                val seconds = 2400L + i * 37 % 60 * 60
+                StravaRide(100L + i, time, "Sample ride", "Ride", false, seconds, seconds, seconds * 6.1, 90.0, seconds * .13)
+            },
+        )
+        HealthConnectClient.getOrCreate(context).insertRecords(
+            List(60) { i ->
+                WeightRecord(
+                    time = Instant.now().minus(i.toLong(), ChronoUnit.DAYS).minusSeconds(60), zoneOffset = ZoneOffset.UTC,
+                    weight = Mass.kilograms(80 + i * .03 + sin(i * 2.4) * .4), metadata = Metadata.manualEntry(),
+                )
+            },
+        )
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            Thread.sleep(5000)
+            for (screen in Screen.entries) {
+                app.onActivity { it.screen = screen }
+                Thread.sleep(2500)
+                InstrumentationRegistry.getInstrumentation().uiAutomation
+                    .executeShellCommand("screencap -p /sdcard/Download/app-${screen.name.lowercase()}.png").close()
+                Thread.sleep(1500)
+            }
         }
         dao.deleteAll()
         assertTrue(dao.all().isEmpty())
