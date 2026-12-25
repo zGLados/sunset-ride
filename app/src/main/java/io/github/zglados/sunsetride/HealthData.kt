@@ -57,6 +57,29 @@ class HealthData(private val context: Context) {
         return Snapshot(workouts, weighIns)
     }
 
+    /** All bike rides Health Connect holds, for the merge with imported rides. */
+    suspend fun bikeRides(): List<HealthRide> {
+        if (status() != HealthConnectClient.SDK_AVAILABLE) return emptyList()
+        val granted = granted()
+        if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) !in granted) return emptyList()
+        val sessions = mutableListOf<ExerciseSessionRecord>()
+        var page: String? = null
+        do {
+            val response = client.readRecords(
+                ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.after(Instant.EPOCH), pageToken = page),
+            )
+            sessions += response.records
+            page = response.pageToken
+        } while (!page.isNullOrEmpty())
+        return sessions.filter { it.exerciseType in bikeTypes }.map {
+            val w = workout(it, granted)
+            HealthRide(
+                w.start, w.minutes, w.title, it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
+                w.km, w.climbMeters, w.totalKcal ?: w.activeKcal,
+            )
+        }
+    }
+
     private suspend fun workout(session: ExerciseSessionRecord, granted: Set<String>): Workout {
         val origin = session.metadata.dataOrigin
         val range = TimeRangeFilter.between(session.startTime, session.endTime)
@@ -94,6 +117,9 @@ class HealthData(private val context: Context) {
     }
 
     companion object {
+        private val bikeTypes = setOf(
+            ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
+        )
         private val types = listOf(
             ExerciseSessionRecord::class, DistanceRecord::class, ElevationGainedRecord::class,
             SpeedRecord::class, TotalCaloriesBurnedRecord::class, ActiveCaloriesBurnedRecord::class,

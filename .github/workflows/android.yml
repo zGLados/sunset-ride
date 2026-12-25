@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:assembleRelease :app:lintRelease --stacktrace
+      - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:lintRelease --stacktrace
       - name: Check that the APK is read-only and offline
         run: |
           apk=app/build/outputs/apk/release/app-release.apk
@@ -32,6 +32,8 @@ jobs:
           mkdir out && cp "$apk" out/sunset-ride-test.apk
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: out/, retention-days: 7 }
+      - uses: actions/upload-artifact@v7
+        with: { name: room-schema, path: app/schemas/, retention-days: 7 }
 
   emulator:
     runs-on: ubuntu-latest
@@ -54,14 +56,17 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: |
+            adb shell settings put global hide_error_dialogs 1
             ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 400 > logcat.txt; exit 1; }
             adb pull /sdcard/Download/screen.png screen.png
+            adb pull /sdcard/Download/import.png import.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: emulator
           path: |
             screen.png
+            import.png
             logcat.txt
             app/build/reports/androidTests/
           retention-days: 7

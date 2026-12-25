@@ -41,12 +41,13 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val Background = Color(0xFF1B191B)
-private val CardColor = Color(0xFF0B090B)
-private val Ink = Color(0xFFF3EFF2)
-private val Soft = Color(0xFFB3ABB1)
-private val Mint = Color(0xFF9CF0CE)
-private val Sand = Color(0xFFF3C98B)
-private val Warn = Color(0xFFFF9A5C)
+internal val CardColor = Color(0xFF0B090B)
+internal val Ink = Color(0xFFF3EFF2)
+internal val Soft = Color(0xFFB3ABB1)
+internal val Mint = Color(0xFF9CF0CE)
+internal val Rose = Color(0xFFF7A6C3)
+internal val Sand = Color(0xFFF3C98B)
+internal val Warn = Color(0xFFFF9A5C)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,19 +103,12 @@ private fun TestScreen(health: HealthData) {
                 Line("Data types allowed", "$count of ${HealthData.readPermissions.size}")
                 val history = HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in granted
                 Line("Older than 30 days", if (history) "allowed" else "not allowed")
-                Button(
-                    onClick = { ask.launch(HealthData.requested) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = CardColor),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                ) { Text("Allow access") }
-                Button(
-                    onClick = { reload++ },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2B272B), contentColor = Ink),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Read again") }
+                Action("Allow access", main = true) { ask.launch(HealthData.requested) }
+                Action("Read again") { reload++ }
             }
         }
         error?.let { item { Note(it) } }
+        item { ImportSection(health, reload) }
         data?.let { snapshot ->
             item { Heading("Workouts, last 90 days (up to 20)") }
             when {
@@ -154,7 +148,7 @@ private fun WorkoutCard(w: Workout) = Card(typeName(w.type), Mint) {
 }
 
 @Composable
-private fun Card(title: String, color: Color, content: @Composable () -> Unit) {
+internal fun Card(title: String, color: Color, content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(CardColor, RoundedCornerShape(12.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -165,21 +159,32 @@ private fun Card(title: String, color: Color, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Line(label: String, value: String) =
+internal fun Action(label: String, main: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) = Button(
+    onClick = onClick,
+    enabled = enabled,
+    colors = ButtonDefaults.buttonColors(
+        containerColor = if (main) Mint else Color(0xFF2B272B),
+        contentColor = if (main) CardColor else Ink,
+    ),
+    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+) { Text(label) }
+
+@Composable
+internal fun Line(label: String, value: String) =
     Text("$label: $value", color = if (value == MISSING) Soft else Ink)
 
 @Composable
 private fun Heading(text: String) = Text(text, color = Soft, modifier = Modifier.padding(start = 6.dp, top = 10.dp))
 
 @Composable
-private fun Note(text: String) = Card("Note", Warn) { Text(text, color = Ink) }
+internal fun Note(text: String) = Card("Note", Warn) { Text(text, color = Ink) }
 
 private const val MISSING = "not delivered"
 
-private fun number(value: Double?, digits: Int, unit: String) =
+internal fun number(value: Double?, digits: Int, unit: String) =
     value?.let { String.format(Locale.UK, "%.${digits}f %s", it, unit) } ?: MISSING
 
-private fun date(time: Instant): String =
+internal fun date(time: Instant): String =
     DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", Locale.UK).withZone(ZoneId.systemDefault()).format(time)
 
 private fun typeName(type: Int) = when (type) {
