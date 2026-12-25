@@ -14,8 +14,8 @@ fail() {
     echo "-- saved state"; adb shell run-as $app cat shared_prefs/widget.xml || true
     echo "-- end"
 }
-# Pending alarms only; lines about old alarms start differently
-planned() { adb shell dumpsys alarm | grep -qE '^ *tag=\*walarm\*:.*ReminderReceiver|^ *tag=\*walarm\*:.*REMIND'; }
+# Pending alarms of this app only; lines about old alarms start differently
+planned() { adb shell dumpsys alarm | grep -qE "^ *tag=\*walarm\*:$app\.REMIND"; }
 shown() { adb shell dumpsys notification --noredact | grep -q "NotificationRecord.*pkg=$app"; }
 wait_for() { i=0; while ! "$1"; do i=$((i + 1)); [ $i -lt "$2" ] || return 1; sleep 3; done; }
 # state <hours since the last ride> <pauses>: saved state, then an update of the app, which plans the reminder
@@ -32,6 +32,8 @@ state() {
     <int name="quietTo" value="0" />
 </map>
 XML
+    # Android may have restored goals from the backup test: use the standard 48-hour window
+    adb shell run-as $app rm -f shared_prefs/goals.xml
     adb push widget.xml /data/local/tmp/widget.xml
     adb shell chmod 644 /data/local/tmp/widget.xml
     adb shell run-as $app cp /data/local/tmp/widget.xml shared_prefs/widget.xml
