@@ -16,11 +16,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.Instant
 
-enum class Screen { HOME, RIDES, DISTANCE, CONSISTENCY, WEIGHT, DATA }
+enum class Screen { HOME, RIDES, DISTANCE, CONSISTENCY, WEIGHT, GOALS, DATA }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -44,7 +45,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         val health = HealthData(applicationContext)
         val dao = RideDatabase.get(this).strava()
-        setContent { App(health, dao) }
+        val store = Store(this)
+        setContent { App(health, dao, store) }
     }
 
     override fun onResume() {
@@ -53,8 +55,9 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun App(health: HealthData, dao: StravaRideDao) {
+    private fun App(health: HealthData, dao: StravaRideDao, store: Store) {
         var data by remember { mutableStateOf<AppData?>(null) }
+        var goals by remember { mutableStateOf(store.goals) }
         var now by remember { mutableStateOf(Instant.now()) }
         val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { refresh++ }
 
@@ -75,6 +78,13 @@ class MainActivity : ComponentActivity() {
             }
             now = Instant.now()
         }
+        LaunchedEffect(data, goals) {
+            val current = data ?: return@LaunchedEffect
+            store.goals = goals
+            // After a failed read the widget keeps its last known state.
+            if (current.error == null) store.progress = progress(current.rides, Instant.now(), goals)
+            RideWidget.show(applicationContext)
+        }
         LaunchedEffect(Unit) {
             while (true) {
                 delay(30_000)
@@ -82,16 +92,17 @@ class MainActivity : ComponentActivity() {
             }
         }
         val home = { screen = Screen.HOME }
-        val allow = { ask.launch(HealthData.requested) }
+        val allow = { ask.launch(health.permissionsToRequest()) }
         BackHandler(enabled = screen != Screen.HOME, onBack = home)
 
         val d = data
         when {
             d == null -> Loading()
-            screen == Screen.HOME -> HomeScreen(d, now, allow) { screen = it }
+            screen == Screen.HOME -> HomeScreen(d, goals, now, allow) { screen = it }
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
+            screen == Screen.GOALS -> GoalsScreen(goals, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted, allow, { goals = it }, home)
             screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, home)
-            else -> RidesScreen(screen, d.rides, now, home)
+            else -> RidesScreen(screen, d.rides, goals, now, home)
         }
     }
 }

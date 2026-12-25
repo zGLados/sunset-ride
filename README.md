@@ -10,8 +10,9 @@ Android app idea for cyclists: rides and body weight from Health Connect, shown 
 
 Early test version. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads health data and has no internet permission.
 
-- **Ride Workout:** a ride of at least 15 minutes completes the workout. After 24 hours of rest a 48-hour window opens for the next ride. Miss it and your level drops slowly.
+- **Ride Workout:** a ride of at least 15 minutes completes the workout. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly.
 - **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
+- **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week. The home screen widget shows your level and the time left for the next ride.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).

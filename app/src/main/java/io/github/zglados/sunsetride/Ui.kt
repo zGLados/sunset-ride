@@ -67,6 +67,7 @@ object Icons {
     const val SCALE = "M6,3h12a3,3 0 0,1 3,3v12a3,3 0 0,1 -3,3h-12a3,3 0 0,1 -3,-3v-12a3,3 0 0,1 3,-3M7.5,9q4.5,-4 9,0M12,11l1.8,-3"
     const val HOURGLASS = "M6,3h12M6,21h12M7,3q0,6 5,9q5,-3 5,-9M7,21q0,-6 5,-9q5,3 5,9"
     const val CLOCK = "M12,3a9,9 0 1,0 9,9M12,7v5l3,2"
+    const val TARGET = "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M8,12a4,4 0 1,0 8,0a4,4 0 1,0 -8,0M12,1v4M12,19v4M1,12h4M19,12h4"
     const val BACK = "M15,5l-7,7l7,7"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }

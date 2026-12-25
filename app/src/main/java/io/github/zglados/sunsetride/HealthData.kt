@@ -2,6 +2,7 @@ package io.github.zglados.sunsetride
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -46,6 +47,14 @@ class HealthData(private val context: Context) {
 
     suspend fun granted(): Set<String> = client.permissionController.getGrantedPermissions()
 
+    /** What to ask for: background access only where this phone supports it. */
+    fun permissionsToRequest(): Set<String> =
+        if (canReadInBackground()) requested + HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND else requested
+
+    fun canReadInBackground(): Boolean = status() == HealthConnectClient.SDK_AVAILABLE &&
+        client.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) ==
+        HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+
     suspend fun load(days: Long = 90): Snapshot {
         val granted = granted()
         val range = TimeRangeFilter.after(Instant.now().minus(days, ChronoUnit.DAYS))
@@ -55,8 +64,8 @@ class HealthData(private val context: Context) {
         return Snapshot(workouts, weighIns)
     }
 
-    /** All bike rides Health Connect holds, for the merge with imported rides. */
-    suspend fun bikeRides(): List<HealthRide> {
+    /** All bike rides Health Connect holds. Without [details] only start, duration and title, which takes far fewer reads. */
+    suspend fun bikeRides(details: Boolean = true): List<HealthRide> {
         if (status() != HealthConnectClient.SDK_AVAILABLE) return emptyList()
         val granted = granted()
         if (HealthPermission.getReadPermission(ExerciseSessionRecord::class) !in granted) return emptyList()
@@ -70,7 +79,7 @@ class HealthData(private val context: Context) {
             page = response.pageToken
         } while (!page.isNullOrEmpty())
         return sessions.filter { it.exerciseType in bikeTypes }.map {
-            val w = workout(it, granted)
+            val w = workout(it, if (details) granted else emptySet())
             HealthRide(
                 w.start, w.minutes, w.title, it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
                 w.km, w.climbMeters, w.totalKcal ?: w.activeKcal,

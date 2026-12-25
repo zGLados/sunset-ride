@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.zglados.sunsetride"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.0.1-test.3"
+        versionCode = 4
+        versionName = "0.0.1-test.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // The permanent key exists only on GitHub (secret) and with the owner. Other builds use the local debug key.
@@ -50,6 +50,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")

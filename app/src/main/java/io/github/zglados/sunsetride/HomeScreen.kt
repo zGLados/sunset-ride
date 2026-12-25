@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.Duration
 import java.time.Instant
 import kotlin.math.abs
 
@@ -40,8 +39,8 @@ fun Loading() = Box(Modifier.fillMaxSize().background(Background), contentAlignm
 }
 
 @Composable
-fun HomeScreen(data: AppData, now: Instant, onAllow: () -> Unit, open: (Screen) -> Unit) {
-    val fitness = fitness(data.rides, now)
+fun HomeScreen(data: AppData, goals: Goals, now: Instant, onAllow: () -> Unit, open: (Screen) -> Unit) {
+    val fitness = fitness(data.rides, now, goals)
     val week = sevenDays(data.rides, now)
     Column(Modifier.fillMaxSize().background(Background)) {
         Header(fitness.phase)
@@ -63,12 +62,12 @@ fun HomeScreen(data: AppData, now: Instant, onAllow: () -> Unit, open: (Screen) 
             item { RideWorkout(fitness) { open(Screen.RIDES) } }
             item {
                 val km = week.sumOf { it.km ?: 0.0 }
-                Card("Weekly Distance", Rose, { open(Screen.DISTANCE) }, { Ring((km / Rules.GOAL_KM).toFloat(), Rose, Icons.ROAD) }) {
-                    Text("${number(km, 0, "").trim()} / ${number(Rules.GOAL_KM, 0, "km")}", color = Ink)
+                Card("Weekly Distance", Rose, { open(Screen.DISTANCE) }, { Ring((km / goals.km).toFloat(), Rose, Icons.ROAD) }) {
+                    Text("${number(km, 0, "").trim()} / ${goals.km} km", color = Ink)
                 }
             }
             item {
-                val weeks = weeksInARow(data.rides, now)
+                val weeks = weeksInARow(data.rides, now, goals)
                 Card("Consistency", Violet, { open(Screen.CONSISTENCY) }, { Ring(weeks / 4f, Violet, Icons.CALENDAR) }) {
                     Text(if (weeks == 1) "1 week in a row" else "$weeks weeks in a row", color = Ink)
                 }
@@ -87,7 +86,12 @@ fun HomeScreen(data: AppData, now: Instant, onAllow: () -> Unit, open: (Screen) 
                     Text(if (kcal.isEmpty()) "No data in the last 7 days" else number(kcal.sum(), 0, "kcal in 7 days"), color = Ink)
                 }
             }
-            item { Heading("Data") }
+            item { Heading("Settings") }
+            item {
+                Card("Goals & widget", Ink, { open(Screen.GOALS) }, { IconSpot(Icons.TARGET, Ink) }) {
+                    Text("${goals.km} km a week, ${goals.windowHours}-hour window", color = Soft)
+                }
+            }
             item {
                 Card("Import & data", Ink, { open(Screen.DATA) }, { IconSpot(Icons.IMPORT, Ink) }) {
                     Text("Add old rides from Strava, check Health Connect", color = Soft)
@@ -159,7 +163,7 @@ private fun RideWorkout(fitness: Fitness, onClick: () -> Unit) {
                     when (phase) {
                         Phase.NONE -> "Ride at least ${Rules.MIN_MINUTES} minutes to start."
                         Phase.REST -> "Workout complete.\nRest and recover."
-                        Phase.OPEN -> "Workout window, ${left(fitness.left)} left"
+                        Phase.OPEN -> "Workout window, ${timeLeft(fitness.left)} left"
                         Phase.MISSED -> "Window missed. Losing ${Rules.LOSS_PER_DAY.toInt()} points a day."
                     },
                     color = color, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f),
@@ -174,9 +178,4 @@ private fun RideWorkout(fitness: Fitness, onClick: () -> Unit) {
             }
         }
     }
-}
-
-private fun left(time: Duration): String {
-    val hours = time.toHours()
-    return if (hours >= 24) "${hours / 24}d ${hours % 24}h" else "${hours}h ${time.toMinutes() % 60}m"
 }

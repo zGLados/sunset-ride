@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sunset Ride</string>
+    <string name="widget_name">Workout window</string>
+    <string name="widget_description">Your level and the time left for the next ride</string>
+    <color name="mint">#9CF0CE</color>
+    <color name="ink">#F3EFF2</color>
+    <color name="soft">#B3ABB1</color>
+    <color name="panel">#2B272B</color>
     <color name="bg">#1B191B</color>
     <color name="card">#0B090B</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">

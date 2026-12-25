@@ -52,17 +52,17 @@ private val Grid = Color(0xFF383338)
 
 /** History behind the three fitness cards. They differ in rule, colour and first metric. */
 @Composable
-fun RidesScreen(screen: Screen, rides: List<Ride>, now: Instant, onBack: () -> Unit) {
+fun RidesScreen(screen: Screen, rides: List<Ride>, goals: Goals, now: Instant, onBack: () -> Unit) {
     val color = when (screen) {
         Screen.DISTANCE -> Rose
         Screen.CONSISTENCY -> Violet
         else -> Mint
     }
     val (title, rule) = when (screen) {
-        Screen.DISTANCE -> "Weekly Distance" to "Goal: ${number(Rules.GOAL_KM, 0, "km")} in 7 days."
-        Screen.CONSISTENCY -> "Consistency" to "A week counts with at least ${Rules.RIDES_PER_WEEK} rides."
+        Screen.DISTANCE -> "Weekly Distance" to "Goal: ${goals.km} km in 7 days."
+        Screen.CONSISTENCY -> "Consistency" to "A week counts with at least ${if (goals.ridesPerWeek == 1) "1 ride" else "${goals.ridesPerWeek} rides"}."
         else -> "Ride Workout" to "A ride of at least ${Rules.MIN_MINUTES} minutes completes the workout. After " +
-            "${Rules.REST_HOURS} hours of rest a ${Rules.WINDOW_HOURS}-hour window opens for the next one."
+            "${Rules.REST_HOURS} hours of rest a ${goals.windowHours}-hour window opens for the next one."
     }
     var monthly by remember { mutableStateOf(false) }
     var metric by remember(screen) { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }

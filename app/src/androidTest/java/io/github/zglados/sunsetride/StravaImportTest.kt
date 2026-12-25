@@ -1,5 +1,7 @@
 package io.github.zglados.sunsetride
 
+import android.graphics.Color
+import android.widget.LinearLayout
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -98,6 +100,27 @@ class StravaImportTest {
                     .executeShellCommand("screencap -p /sdcard/Download/app-${screen.name.lowercase()}.png").close()
                 Thread.sleep(1500)
             }
+        }
+        // The widget in its four states, drawn like on a home screen
+        val now = Instant.now()
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.onActivity { activity ->
+                val list = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(40, 300, 40, 40)
+                    setBackgroundColor(Color.DKGRAY)
+                }
+                for (hoursAgo in listOf(null, 5L, 40L, 90L)) {
+                    val progress = Progress(60.0, hoursAgo?.let { now.minus(it, ChronoUnit.HOURS) })
+                    val view = RideWidget.views(activity, progress.at(now, Goals())).apply(activity, list)
+                    list.addView(view, LinearLayout.LayoutParams(800, 260).apply { bottomMargin = 40 })
+                }
+                activity.setContentView(list)
+            }
+            Thread.sleep(2000)
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .executeShellCommand("screencap -p /sdcard/Download/app-widget.png").close()
+            Thread.sleep(1500)
         }
         dao.deleteAll()
         assertTrue(dao.all().isEmpty())

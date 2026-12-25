@@ -39,6 +39,30 @@ class FitnessTest {
     }
 
     @Test
+    fun goalsChangeTheRules() {
+        val rides = listOf(ride(80))
+        assertEquals(Phase.MISSED, fitness(rides, now).phase)
+        val relaxed = fitness(rides, now, Goals(windowHours = 96))
+        assertEquals(Phase.OPEN, relaxed.phase)
+        assertEquals(41L, relaxed.left.toHours()) // ended 79 hours ago, 24 + 96 hours in total
+        assertEquals(now.plus(Duration.ofHours(41)), relaxed.until)
+        assertEquals(1, weeksInARow(rides, now, Goals(ridesPerWeek = 1)))
+        assertEquals(0, weeksInARow(rides, now))
+    }
+
+    @Test
+    fun savedProgressGivesTheSameResultLater() {
+        val rides = List(10) { ride(it * 50L + 2) }
+        val saved = progress(rides, now)
+        for (hours in listOf(0L, 30L, 71L, 200L)) {
+            val later = now.plus(Duration.ofHours(hours))
+            assertEquals(fitness(rides, later), saved.at(later, Goals()))
+        }
+        assertEquals("1d 3h", timeLeft(Duration.ofHours(27)))
+        assertEquals("5h 20m", timeLeft(Duration.ofMinutes(320)))
+    }
+
+    @Test
     fun consistency() {
         val rides = listOf(ride(10), ride(100), ride(200), ride(250), ride(400))
         assertEquals(2, weeksInARow(rides, now))
