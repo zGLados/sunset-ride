@@ -4,7 +4,16 @@ set -eu
 app=io.github.zglados.sunsetride
 apk=app/build/outputs/apk/debug/app-debug.apk
 now=$(adb shell date +%s | tr -d '\r')
-fail() { echo "FAILED: $1"; adb logcat -d -t 300 | grep -iE 'reminder|sunsetride' || true; adb shell dumpsys alarm | grep -B3 -A3 "$app" | head -40 || true; exit 1; }
+failed=0
+# Reports what was found and goes on, so one run shows every problem
+fail() {
+    echo "FAILED: $1"
+    failed=1
+    echo "-- alarms"; adb shell dumpsys alarm | grep -n -A4 "$app" | head -40 || true
+    echo "-- notifications"; adb shell dumpsys notification --noredact | grep -n -A3 "$app" | head -60 || true
+    echo "-- saved state"; adb shell run-as $app cat shared_prefs/widget.xml || true
+    echo "-- end"
+}
 # Pending alarms only; lines about old alarms start differently
 planned() { adb shell dumpsys alarm | grep -qE '^ *tag=\*walarm\*:.*ReminderReceiver|^ *tag=\*walarm\*:.*REMIND'; }
 shown() { adb shell dumpsys notification --noredact | grep -q "NotificationRecord.*pkg=$app"; }
@@ -56,4 +65,5 @@ adb wait-for-device
 booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
 wait_for booted 60 || fail "emulator did not start again"
 wait_for planned 40 || fail "reminder was lost in the restart"
+[ $failed = 0 ] || exit 1
 echo "PASSED: reminder appears once, not during a pause, and survives a restart"
