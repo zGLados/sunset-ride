@@ -14,14 +14,24 @@ android {
         applicationId = "io.github.zglados.sunsetride"
         minSdk = 28
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.0.1-test.2"
+        versionCode = 3
+        versionName = "0.0.1-test.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    // The permanent key exists only on GitHub (secret) and with the owner. Other builds use the local debug key.
+    val keystore = System.getenv("RELEASE_KEYSTORE_FILE")
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storeType = "PKCS12"
+            storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+            keyAlias = "sunset-ride"
+            keyPassword = storePassword
+        }
     }
     buildTypes {
         release {
-            // Test builds only: signed with the throwaway debug key of the build machine.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
     compileOptions {

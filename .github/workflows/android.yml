@@ -22,11 +22,25 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:lintRelease --stacktrace
-      - name: Check that the APK is read-only and offline
+      - name: Test and build the signed APK
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          export RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$RELEASE_KEYSTORE_FILE"' EXIT
+          echo "$KEYSTORE" | base64 -d > "$RELEASE_KEYSTORE_FILE"
+          ./gradlew --no-configuration-cache :app:testDebugUnitTest :app:assembleRelease :app:lintRelease --stacktrace
+      - name: Check signature, read-only and offline
+        env:
+          CERT_SHA256: c4e5a0dfd37ec82416ef2abdf209edad3704b57a54de2e7ab624e5fef152f959
         run: |
           apk=app/build/outputs/apk/release/app-release.apk
-          perms=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2" dump permissions "$apk")
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # A different key would make updates impossible to install.
+          "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+          grep -q "$CERT_SHA256" certs.txt
+          perms=$("$tools/aapt2" dump permissions "$apk")
           echo "$perms"
           if echo "$perms" | grep -E 'INTERNET|health\.WRITE_'; then exit 1; fi
           mkdir out && cp "$apk" out/sunset-ride-test.apk
