@@ -15,6 +15,8 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week. The home screen widget shows your level and the time left for the next ride.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
+![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
+
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
 
 ## Import old rides from Strava
