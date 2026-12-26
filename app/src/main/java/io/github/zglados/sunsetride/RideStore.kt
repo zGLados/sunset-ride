@@ -1,6 +1,7 @@
 package io.github.zglados.sunsetride
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Query
@@ -21,10 +22,14 @@ interface StravaRideDao {
     suspend fun deleteAll()
 }
 
-/** Imported rides only. Rides from Health Connect are always read fresh and never copied. */
-@Database(entities = [StravaRide::class], version = 1)
+/** Imported and recorded rides only. Rides from Health Connect are always read fresh and never copied. */
+@Database(
+    entities = [StravaRide::class, Recording::class, TrackPoint::class], version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class RideDatabase : RoomDatabase() {
     abstract fun strava(): StravaRideDao
+    abstract fun recordings(): RecordingDao
 
     companion object {
         @Volatile private var instance: RideDatabase? = null

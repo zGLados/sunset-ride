@@ -42,7 +42,7 @@ jobs:
           grep -q "$CERT_SHA256" certs.txt
           perms=$("$tools/aapt2" dump permissions "$apk")
           echo "$perms"
-          if echo "$perms" | grep -E 'INTERNET|health\.WRITE_'; then exit 1; fi
+          if echo "$perms" | grep -E 'INTERNET|BACKGROUND_LOCATION|health\.WRITE_'; then exit 1; fi
           mkdir out && cp "$apk" out/sunset-ride-test.apk
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: out/, retention-days: 7 }
@@ -72,8 +72,9 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 400 > logcat.txt; exit 1; }
-            mkdir -p screens && for s in home rides distance consistency weight records goals data widget paused pause; do adb pull /sdcard/Download/app-$s.png screens/; done
+            mkdir -p screens && for s in home record recording rides distance consistency weight records goals data widget paused pause; do adb pull /sdcard/Download/app-$s.png screens/; done
             .github/test-goals-survive.sh
+            .github/test-recording.sh
             .github/test-reminder.sh
       - uses: actions/upload-artifact@v7
         if: always()

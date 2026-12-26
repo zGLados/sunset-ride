@@ -93,7 +93,7 @@ data class Progress(val points: Double, val lastEnd: Instant?) {
     )
 }
 
-internal val Ride.end: Instant get() = start.plusSeconds(minutes * 60)
+internal val Ride.end: Instant get() = start.plusSeconds((elapsedMinutes ?: minutes) * 60)
 
 fun progress(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Progress =
     countingRides(rides.filter { it.start <= now })

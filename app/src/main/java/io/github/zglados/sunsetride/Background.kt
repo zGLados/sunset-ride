@@ -9,7 +9,8 @@ internal suspend fun readNewRides(context: Context): Boolean {
     val health = HealthData(context)
     if (!health.canReadInBackground()) return false
     if (HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND !in health.granted()) return false
-    val rides = mergeRides(health.bikeRides(details = false), RideDatabase.get(context).strava().all())
+    val database = RideDatabase.get(context)
+    val rides = mergeRides(health.bikeRides(details = false), database.strava().all(), database.recordings().finished())
     val store = Store(context)
     val pauses = endPauses(store.pauses, rides)
     store.pauses = pauses

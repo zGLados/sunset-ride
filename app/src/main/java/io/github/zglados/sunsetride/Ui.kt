@@ -72,6 +72,7 @@ object Icons {
     const val TROPHY = "M7,4h10v5a5,5 0 0,1 -10,0zM7,5.5h-4v1a4,4 0 0,0 4,4M17,5.5h4v1a4,4 0 0,1 -4,4M12,14v6M8,20h8"
     const val PAUSE = "M8,5v14M16,5v14"
     const val BELL = "M6,17v-6a6,6 0 0,1 12,0v6l2,1h-16l2,-1M10,21h4M12,3v2"
+    const val RECORD = "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }
 

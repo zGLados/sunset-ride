@@ -8,9 +8,10 @@ Android app idea for cyclists: rides and body weight from Health Connect, shown 
 
 ## Status
 
-Early test version. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads health data and has no internet permission.
+Early test version. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads Health Connect and has no internet permission.
 
 - **Ride Workout:** at least 15 minutes of riding in a day complete the workout, short rides are added up. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h.
+- **Ride recording** (new, still being tested): speed, distance, ride time without stops and climb with GPS, also with the screen off. If Android stops the app, you get a message and a tap goes on. A ride that Strava records too counts once. No map and no upload to Strava.
 - **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
 - **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week, or take over the suggestion from your last 8 weeks. The home screen widget shows your level and the time left for the next ride.
 - **Pause:** sick or on holiday? A pause stops the clock, also up to 7 days back, so your level does not drop. Your next ride ends it.
@@ -18,11 +19,13 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
+![An interrupted recording on the overview and on its own page, and a running recording with a simulated ride](docs/images/recording.png)
+
 ![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
 
 ![A running pause on the overview and the Ride Workout page, and the records with the next badges](docs/images/pause-records.png)
 
-Your goals are part of Android's backup to your Google account, if you use it. Rides, weight, levels, pauses and the reminder settings are not; they stay on the phone.
+Your goals are part of Android's backup to your Google account, if you use it. Rides, recorded tracks, weight, levels, pauses and the reminder settings are not; they stay on the phone.
 
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
 

@@ -1,5 +1,6 @@
 package io.github.zglados.sunsetride
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -9,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +24,7 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Screen { HOME, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, DATA }
+enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, DATA }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -32,31 +34,49 @@ data class AppData(
     val imported: List<StravaRide>,
     val weighIns: List<WeighIn>,
     val error: String?,
+    val recordings: List<Recording>,
+    /** Started, but Android stopped it before the end. */
+    val interrupted: Recording?,
 ) {
-    val rides: List<Ride> = mergeRides(healthRides, imported)
+    val rides: List<Ride> = mergeRides(healthRides, imported, recordings)
 }
 
 class MainActivity : ComponentActivity() {
     internal var screen by mutableStateOf(Screen.HOME)
     private var refresh by mutableIntStateOf(0)
+    private var goOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         val health = HealthData(applicationContext)
-        val dao = RideDatabase.get(this).strava()
+        val database = RideDatabase.get(this)
         val store = Store(this)
-        setContent { App(health, dao, store) }
+        if (savedInstanceState == null) openFrom(intent)
+        setContent { App(health, database, store) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFrom(intent)
+    }
+
+    /** A tap on the notification of a recording leads to its screen. */
+    private fun openFrom(intent: Intent) {
+        goOn = intent.action == RecordingService.GO_ON
+        if (goOn || intent.action == RecordingService.START) screen = Screen.RECORD
     }
 
     override fun onResume() {
         super.onResume()
+        if (goOn && RecordingService.allowed(this)) RecordingService.start(this, RecordingService.GO_ON)
+        goOn = false
         refresh++ // new rides may have arrived in the meantime
     }
 
     @Composable
-    private fun App(health: HealthData, dao: StravaRideDao, store: Store) {
+    private fun App(health: HealthData, database: RideDatabase, store: Store) {
         var data by remember { mutableStateOf<AppData?>(null) }
         var goals by remember { mutableStateOf(store.goals) }
         var pauses by remember { mutableStateOf(store.pauses) }
@@ -65,19 +85,23 @@ class MainActivity : ComponentActivity() {
         var now by remember { mutableStateOf(Instant.now()) }
         val ask = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { refresh++ }
 
-        LaunchedEffect(refresh) {
-            val imported = dao.all()
+        val live by RecordingService.live.collectAsState()
+        val recording = live != null
+        LaunchedEffect(refresh, recording) {
+            val imported = database.strava().all()
+            val recordings = database.recordings().finished()
+            val interrupted = if (recording) null else database.recordings().unfinished()
             val available = health.status() == HealthConnectClient.SDK_AVAILABLE
             data = try {
                 val granted = if (available) health.granted() else emptySet()
-                AppData(available, granted, health.bikeRides(), imported, health.weighIns(), null)
+                AppData(available, granted, health.bikeRides(), imported, health.weighIns(), null, recordings, interrupted)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // Keep what was read before, for example when Health Connect limits the reads.
                 AppData(
                     available, data?.granted.orEmpty(), data?.healthRides.orEmpty(), imported,
-                    data?.weighIns.orEmpty(), "Health Connect: ${e.message}",
+                    data?.weighIns.orEmpty(), "Health Connect: ${e.message}", recordings, interrupted,
                 )
             }
             pauses = store.pauses // a ride may have ended the pause in the background
@@ -118,7 +142,8 @@ class MainActivity : ComponentActivity() {
         val records = remember(d, goals, pauses) { records(d?.rides.orEmpty(), goals, pauses, ZoneId.systemDefault()) }
         when {
             d == null -> Loading()
-            screen == Screen.HOME -> HomeScreen(d, goals, pauses, records, records.earned.filter { it.id !in seenBadges }, now, allow) { screen = it }
+            screen == Screen.HOME -> HomeScreen(d, live, goals, pauses, records, records.earned.filter { it.id !in seenBadges }, now, allow) { screen = it }
+            screen == Screen.RECORD -> RecordScreen(live, d.interrupted, d.recordings, { refresh++ }, home)
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
             screen == Screen.GOALS -> GoalsScreen(
                 goals, d.rides, pauses, reminder, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted,

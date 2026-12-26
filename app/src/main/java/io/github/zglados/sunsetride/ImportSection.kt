@@ -27,7 +27,7 @@ private val zipTypes = arrayOf("application/zip", "application/x-zip-compressed"
 
 /** Import of the Strava export with a preview, and the totals of all rides per year. */
 @Composable
-fun ImportSection(imported: List<StravaRide>, healthRides: List<HealthRide>, onChange: () -> Unit) {
+fun ImportSection(imported: List<StravaRide>, healthRides: List<HealthRide>, all: List<Ride>, onChange: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dao = remember { RideDatabase.get(context).strava() }
@@ -108,7 +108,7 @@ fun ImportSection(imported: List<StravaRide>, healthRides: List<HealthRide>, onC
             }
         }
         message?.let { Note(it) }
-        val years = mergeRides(healthRides, imported).groupBy { it.start.atZone(ZoneId.systemDefault()).year }
+        val years = all.groupBy { it.start.atZone(ZoneId.systemDefault()).year }
         if (years.isNotEmpty()) {
             Card("All rides", Mint) {
                 for ((year, rides) in years) {

@@ -40,7 +40,7 @@ fun Loading() = Box(Modifier.fillMaxSize().background(Background), contentAlignm
 
 @Composable
 fun HomeScreen(
-    data: AppData, goals: Goals, pauses: List<Pause>, records: Records, newBadges: List<Badge>, now: Instant,
+    data: AppData, live: Live?, goals: Goals, pauses: List<Pause>, records: Records, newBadges: List<Badge>, now: Instant,
     onAllow: () -> Unit, open: (Screen) -> Unit,
 ) {
     val fitness = fitness(data.rides, now, goals, pauses)
@@ -66,6 +66,17 @@ fun HomeScreen(
                     Card(if (newBadges.size == 1) "New badge" else "${newBadges.size} new badges", Sand, { open(Screen.RECORDS) }) {
                         Text(if (newBadges.size == 1) newBadges[0].title else "Tap to see what your rides have earned.", color = Ink)
                     }
+                }
+            }
+            item {
+                val (title, text) = when {
+                    live != null -> (if (live.recording.paused) "Recording paused" else "Recording") to
+                        "${number(live.recording.km, 1, "km")}, ${duration(live.recording.movingMillis / 60_000)}"
+                    data.interrupted != null -> "Recording interrupted" to "Tap to go on or finish it."
+                    else -> "Record a ride" to "Speed, distance and ride time with GPS"
+                }
+                Card(title, if (data.interrupted != null && live == null) Warn else Mint, { open(Screen.RECORD) }, { IconSpot(Icons.RECORD, Mint) }) {
+                    Text(text, color = if (live != null) Ink else Soft)
                 }
             }
             item { Heading("Fitness") }

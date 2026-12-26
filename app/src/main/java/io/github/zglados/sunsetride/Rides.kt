@@ -27,6 +27,10 @@ data class Ride(
     val kcal: Double?,
     /** Ride time without stops, if a source knows it. */
     val movingMinutes: Long? = null,
+    /** From start to end with stops, if it differs from [minutes]. */
+    val elapsedMinutes: Long? = null,
+    /** Recorded by this app. */
+    val recordingId: Long? = null,
 )
 
 data class WeighIn(val time: Instant, val kg: Double, val source: String)
@@ -40,8 +44,8 @@ fun isSameRide(strava: StravaRide, health: HealthRide): Boolean {
     }
 }
 
-/** Every ride once, newest first. Health Connect wins, the import fills the gaps. */
-fun mergeRides(health: List<HealthRide>, strava: List<StravaRide>): List<Ride> {
+/** Every ride once, newest first. Own recordings win, then Health Connect; the import fills the gaps. */
+fun mergeRides(health: List<HealthRide>, strava: List<StravaRide>, recordings: List<Recording> = emptyList()): List<Ride> {
     val left = strava.toMutableList()
     val merged = health.map { h ->
         val s = left.firstOrNull { isSameRide(it, h) }?.also { left.remove(it) }
@@ -57,9 +61,54 @@ fun mergeRides(health: List<HealthRide>, strava: List<StravaRide>): List<Ride> {
         )
     }
     val imported = left.map {
-        Ride(it.start, it.movingMinutes ?: (it.elapsedSeconds / 60), it.name, it.indoor, it.km, it.climbMeters, it.kcal, it.movingMinutes)
+        Ride(it.start, it.movingMinutes ?: (it.elapsedSeconds / 60), it.name, it.indoor, it.km, it.climbMeters, it.kcal, it.movingMinutes, it.elapsedSeconds / 60)
     }
-    return (merged + imported).sortedByDescending { it.start }
+    return withRecordings(merged + imported, recordings).sortedByDescending { it.start }
+}
+
+/**
+ * Strava often records the same ride. The own recording is more exact, but only if it is complete: one that Android
+ * stopped halfway must not replace the whole ride.
+ */
+private fun withRecordings(others: List<Ride>, recordings: List<Recording>): List<Ride> {
+    val left = recordings.toMutableList()
+    val sameAs = mutableMapOf<Recording, MutableList<Ride>>()
+    val kept = others.filter { other ->
+        val same = recordings.filter { overlaps(it, other) }
+        val complete = same.isNotEmpty() && same.sumOf { it.km } >= (other.km ?: 0.0) * COMPLETE
+        if (complete) same.forEach { sameAs.getOrPut(it) { mutableListOf() } += other }
+        !complete
+    }
+    // Incomplete recordings are part of a ride that is kept
+    left.removeAll { recording -> recording !in sameAs && kept.any { overlaps(recording, it) } }
+    return kept + left.map { own ->
+        val same = sameAs[own].orEmpty()
+        // Values for the whole ride do not fit if it was recorded in several parts
+        val whole = same.takeIf { rides -> rides.none { ride -> recordings.count { overlaps(it, ride) } > 1 } }.orEmpty()
+        val moving = own.movingMillis / 60_000
+        Ride(
+            start = own.start,
+            minutes = moving,
+            name = same.firstNotNullOfOrNull { it.name },
+            indoor = false,
+            km = own.km,
+            climbMeters = own.climbMeters,
+            kcal = whole.mapNotNull { it.kcal }.ifEmpty { null }?.sum(),
+            movingMinutes = moving,
+            elapsedMinutes = ((own.endMillis ?: own.startMillis) - own.startMillis) / 60_000,
+            recordingId = own.id,
+        )
+    }
+}
+
+private const val COMPLETE = 0.8
+
+/** At least half of the shorter one happened during the other one. */
+private fun overlaps(own: Recording, other: Ride): Boolean {
+    val ownEnd = Instant.ofEpochMilli(own.endMillis ?: own.startMillis)
+    val shorter = minOf(Duration.between(own.start, ownEnd), Duration.between(other.start, other.end))
+    val both = Duration.between(maxOf(own.start, other.start), minOf(ownEnd, other.end))
+    return !both.isNegative && !both.isZero && both.multipliedBy(2) >= shorter
 }
 
 private val StravaRide.km get() = meters / 1000

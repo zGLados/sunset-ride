@@ -29,7 +29,7 @@ fun DataScreen(app: AppData, health: HealthData, onAllow: () -> Unit, onChange: 
         }
     }
     Page("Import & data", onBack) {
-        item { ImportSection(app.imported, app.healthRides, onChange) }
+        item { ImportSection(app.imported, app.healthRides, app.rides, onChange) }
         item {
             Card("Health Connect", Mint) {
                 val count = HealthData.readPermissions.count { it in app.granted }

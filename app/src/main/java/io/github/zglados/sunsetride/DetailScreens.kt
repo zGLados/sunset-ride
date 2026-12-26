@@ -100,7 +100,7 @@ private fun RideRow(ride: Ride) = Column(Modifier.padding(horizontal = 6.dp)) {
         date(ride.start, "EEE d MMM yyyy"), duration(ride.minutes),
         ride.countedMinutes.toLong().takeIf { it < ride.minutes }?.let { "${duration(it)} count" },
         ride.climbMeters?.let { number(it, 0, "m up") }, ride.kcal?.let { number(it, 0, "kcal") },
-        "indoor".takeIf { ride.indoor },
+        "indoor".takeIf { ride.indoor }, "recorded here".takeIf { ride.recordingId != null },
     )
     Text(details.joinToString(), color = Soft, fontSize = 14.sp)
     HorizontalDivider(Modifier.padding(top = 10.dp), color = Grid)
