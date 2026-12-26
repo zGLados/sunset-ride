@@ -1,3 +1,7 @@
+- **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
+
+**Since `v0.0.1-test.7`:**
+
 - **Record rides:** tap **Record a ride** and **Start**. The app shows speed, distance, ride time without stops and climb, also with the screen off. Please let Strava run as well for now: a ride recorded by both counts once. If Android stops the app during a ride, you get a message; tap it to go on.
 - **15 minutes a day:** short rides of the same day are added up. Riding there and back for 9 minutes each now completes the workout.
 - **Stops do not count:** Health Connect only knows the start and the end of a ride. If the riding time is not known, at most the time the distance takes at 12 km/h counts. The ride list shows both. Rides matched with an imported Strava export use Strava's moving time.
