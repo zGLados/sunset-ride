@@ -17,6 +17,7 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Pause:** sick or on holiday? A pause stops the clock, also up to 7 days back, so your level does not drop. Your next ride ends it.
 - **Reminder** (off by default): one notification 6, 12 or 24 hours before the window ends, never during your quiet hours.
 - **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
+- **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
 ![An interrupted recording on the overview and on its own page, and a running recording with a simulated ride](docs/images/recording.png)

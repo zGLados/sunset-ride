@@ -1,6 +1,5 @@
 package io.github.zglados.sunsetride
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,15 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
@@ -156,14 +152,7 @@ private fun Header(phase: Phase) = Row(
         Text("Rider", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(text, color = color, fontWeight = FontWeight.Medium)
     }
-    Canvas(Modifier.size(46.dp).clip(CircleShape).background(Color(0xFFD9D2D8))) {
-        val u = size.width / 46
-        drawOval(Color(0xFF57405F), Offset(5 * u, 32 * u), Size(36 * u, 28 * u))
-        drawCircle(Color(0xFFC98F6D), 10 * u, Offset(23 * u, 24 * u))
-        drawArc(Mint, 180f, 180f, true, Offset(11 * u, 8 * u), Size(25 * u, 26 * u))
-        drawLine(Color(0xFF2C6B55), Offset(19 * u, 10 * u), Offset(17.5f * u, 20 * u), 2 * u)
-        drawLine(Color(0xFF2C6B55), Offset(27 * u, 10 * u), Offset(28.5f * u, 20 * u), 2 * u)
-    }
+    Avatar()
 }
 
 @Composable
