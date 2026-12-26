@@ -28,7 +28,7 @@ class FitnessTest {
     fun pointsAndLevels() {
         assertEquals(2.4, fitness(listOf(ride(10)), now).points, 0.01)
         // 72 hours after its end a ride starts to lose 4 points a day
-        assertEquals(5.6, fitness(listOf(ride(100, minutes = 240)), now).points, 0.01)
+        assertEquals(5.6, fitness(listOf(ride(100, minutes = 240, km = null)), now).points, 0.01)
         assertEquals(0.0, fitness(listOf(ride(2000)), now).points, 0.0)
         val many = List(60) { ride(it * 48L + 2) }
         val best = fitness(many, now)

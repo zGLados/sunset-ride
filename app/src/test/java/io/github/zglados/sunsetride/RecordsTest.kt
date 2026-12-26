@@ -50,7 +50,7 @@ class RecordsTest {
         assertEquals(Instant.parse("2025-06-09T10:00:00Z"), r.badge("TOTAL500").earned)
         assertEquals("505 / 1,000 km", r.next.first { it.kind == BadgeKind.TOTAL }.state)
         assertEquals("1,000 km in total", r.badge("TOTAL1000").title)
-        val strong = of((1..28).map { ride("2025-06-%02d".format(it), 10.0, minutes = 120) })
+        val strong = of((1..28).map { ride("2025-06-%02d".format(it), 40.0, minutes = 120) })
         assertNotNull(strong.badge("LEVEL4").earned)
     }
 

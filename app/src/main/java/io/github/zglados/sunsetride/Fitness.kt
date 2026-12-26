@@ -10,7 +10,9 @@ import java.util.Locale
 
 /** The game rules. Levels come from ride time and regularity; they are not a fitness measurement. */
 object Rules {
+    /** For all rides of a day together. */
     const val MIN_MINUTES = 15L
+    const val SLOWEST_KMH = 12.0
     const val REST_HOURS = 24L
     const val LOSS_PER_DAY = 4.0
     const val MINUTES_PER_POINT = 25.0
@@ -86,7 +88,7 @@ data class Progress(val points: Double, val lastEnd: Instant?) {
 
     /** Progress after one more counting ride. */
     fun plus(ride: Ride, goals: Goals, pauses: List<Pause>) = Progress(
-        (pointsAt(ride.start, goals, pauses) + ride.minutes / Rules.MINUTES_PER_POINT).coerceAtMost(100.0),
+        (pointsAt(ride.start, goals, pauses) + ride.countedMinutes / Rules.MINUTES_PER_POINT).coerceAtMost(100.0),
         maxOf(lastEnd ?: ride.end, ride.end),
     )
 }
@@ -94,7 +96,7 @@ data class Progress(val points: Double, val lastEnd: Instant?) {
 internal val Ride.end: Instant get() = start.plusSeconds(minutes * 60)
 
 fun progress(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Progress =
-    rides.filter { it.minutes >= Rules.MIN_MINUTES && it.start <= now }.sortedBy { it.start }
+    countingRides(rides.filter { it.start <= now })
         .fold(Progress(0.0, null)) { before, ride -> before.plus(ride, goals, pauses) }
 
 fun fitness(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Fitness =
@@ -115,7 +117,7 @@ fun sevenDays(rides: List<Ride>, now: Instant, weeksAgo: Long = 0): List<Ride> {
 
 /** Weeks with a pause are skipped if they are short of rides: they neither count nor end the row. */
 fun weeksInARow(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Int {
-    val counting = rides.filter { it.minutes >= Rules.MIN_MINUTES }
+    val counting = workouts(rides)
     var row = 0
     var week = 0L
     while (true) {

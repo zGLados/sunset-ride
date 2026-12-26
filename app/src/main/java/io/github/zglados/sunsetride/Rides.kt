@@ -25,6 +25,8 @@ data class Ride(
     val km: Double?,
     val climbMeters: Double?,
     val kcal: Double?,
+    /** Ride time without stops, if a source knows it. */
+    val movingMinutes: Long? = null,
 )
 
 data class WeighIn(val time: Instant, val kg: Double, val source: String)
@@ -51,12 +53,14 @@ fun mergeRides(health: List<HealthRide>, strava: List<StravaRide>): List<Ride> {
             km = h.km ?: s?.km,
             climbMeters = h.climbMeters ?: s?.climbMeters,
             kcal = h.kcal ?: s?.kcal,
+            movingMinutes = s?.movingMinutes,
         )
     }
     val imported = left.map {
-        Ride(it.start, (it.movingSeconds ?: it.elapsedSeconds) / 60, it.name, it.indoor, it.km, it.climbMeters, it.kcal)
+        Ride(it.start, it.movingMinutes ?: (it.elapsedSeconds / 60), it.name, it.indoor, it.km, it.climbMeters, it.kcal, it.movingMinutes)
     }
     return (merged + imported).sortedByDescending { it.start }
 }
 
 private val StravaRide.km get() = meters / 1000
+private val StravaRide.movingMinutes get() = movingSeconds?.div(60)

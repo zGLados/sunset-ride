@@ -64,8 +64,9 @@ fun RidesScreen(
     val (title, rule) = when (screen) {
         Screen.DISTANCE -> "Weekly Distance" to "Goal: ${goals.km} km in 7 days."
         Screen.CONSISTENCY -> "Consistency" to "A week counts with at least ${if (goals.ridesPerWeek == 1) "1 ride" else "${goals.ridesPerWeek} rides"}."
-        else -> "Ride Workout" to "A ride of at least ${Rules.MIN_MINUTES} minutes completes the workout. After " +
-            "${Rules.REST_HOURS} hours of rest a ${goals.windowHours}-hour window opens for the next one."
+        else -> "Ride Workout" to "At least ${Rules.MIN_MINUTES} minutes of riding in a day complete the workout. After " +
+            "${Rules.REST_HOURS} hours of rest a ${goals.windowHours}-hour window opens for the next ride. Stops do not count: without a " +
+            "known riding time it is at most what the distance takes at ${Rules.SLOWEST_KMH.toInt()} km/h."
     }
     var monthly by remember { mutableStateOf(false) }
     var metric by remember(screen) { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }
@@ -97,6 +98,7 @@ private fun RideRow(ride: Ride) = Column(Modifier.padding(horizontal = 6.dp)) {
     }
     val details = listOfNotNull(
         date(ride.start, "EEE d MMM yyyy"), duration(ride.minutes),
+        ride.countedMinutes.toLong().takeIf { it < ride.minutes }?.let { "${duration(it)} count" },
         ride.climbMeters?.let { number(it, 0, "m up") }, ride.kcal?.let { number(it, 0, "kcal") },
         "indoor".takeIf { ride.indoor },
     )

@@ -9,7 +9,7 @@ import java.time.Instant
 class PausesTest {
     private val now = Instant.parse("2025-12-25T12:00:00Z")
     private fun ago(hours: Long) = now.minus(Duration.ofHours(hours))
-    private fun ride(hoursAgo: Long, minutes: Long = 60) = Ride(ago(hoursAgo), minutes, null, false, 20.0, null, null)
+    private fun ride(hoursAgo: Long, minutes: Long = 60) = Ride(ago(hoursAgo), minutes, null, false, null, null, null)
     private fun pause(from: Long, to: Long?) = Pause(ago(from), to?.let(::ago))
 
     @Test

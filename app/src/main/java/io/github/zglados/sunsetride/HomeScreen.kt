@@ -178,7 +178,7 @@ private fun RideWorkout(fitness: Fitness, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     when (phase) {
-                        Phase.NONE -> "Ride at least ${Rules.MIN_MINUTES} minutes to start."
+                        Phase.NONE -> "Ride at least ${Rules.MIN_MINUTES} minutes in a day to start."
                         Phase.REST -> "Workout complete.\nRest and recover."
                         Phase.OPEN -> "Workout window, ${timeLeft(fitness.left)} left"
                         Phase.MISSED -> "Window missed. Losing ${Rules.LOSS_PER_DAY.toInt()} points a day."

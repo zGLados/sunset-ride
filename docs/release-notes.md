@@ -1,7 +1,5 @@
-- **Pause:** sick or on holiday? Open **Ride Workout** and tap **Start pause**. The clock stands still and your level does not drop. It can start up to 7 days back, and your next ride ends it.
-- **Reminder:** turn it on under **Goals & widget**. You get one notification 6, 12 or 24 hours before your workout window ends, but not during your quiet hours. It can come a little late, because Android saves battery.
-- **Records and badges:** longest ride, best week, longest streak and more, worked out from all your rides, imported ones included.
-
-**New permissions:** notifications (only asked when you turn the reminder on) and start after a restart, so the reminder is not lost. Still no internet access.
+- **15 minutes a day:** short rides of the same day are added up. Riding there and back for 9 minutes each now completes the workout.
+- **Stops do not count:** Health Connect only knows the start and the end of a ride. If the riding time is not known, at most the time the distance takes at 12 km/h counts. The ride list shows both. Rides matched with an imported Strava export use Strava's moving time.
+- Your level, records and badges are worked out again with these rules, so they can change a little.
 
 **Install:** open `sunset-ride-test.apk`. It installs over `v0.0.1-test.3` and newer and keeps your goals and imported rides. Needs Android 9 or newer with Health Connect.

@@ -13,13 +13,15 @@ private const val MIN_RIDES = 5
  * so a holiday does not pull the goals down.
  */
 fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList()): Goals? {
-    val counting = rides.filter { it.minutes >= Rules.MIN_MINUTES }
-    val weeks = (0 until WEEKS).map { sevenDays(counting, now, it) }.filter { it.isNotEmpty() }
+    val counting = workouts(rides)
+    val active = (0 until WEEKS).filter { sevenDays(counting, now, it).isNotEmpty() }
+    val weeks = active.map { sevenDays(counting, now, it) }
+    val riding = countingRides(rides)
     val recent = weeks.flatten().sortedBy { it.start }
     if (weeks.size < MIN_WEEKS || recent.size < MIN_RIDES) return null
 
     // A typical week plus 10 percent, in steps of 10 km
-    val km = (median(weeks.map { week -> week.sumOf { it.km ?: 0.0 } }) * 1.1 / 10).roundToInt() * 10
+    val km = (median(active.map { week -> sevenDays(riding, now, week).sumOf { it.km ?: 0.0 } }) * 1.1 / 10).roundToInt() * 10
     // Long enough for 8 of 10 usual breaks, in steps of 12 hours
     val breaks = recent.zipWithNext { a, b -> activeTime(a.end, b.start, pauses).toMinutes() / 60.0 }.sorted()
     val usual = breaks[ceil(breaks.size * .8).toInt() - 1]

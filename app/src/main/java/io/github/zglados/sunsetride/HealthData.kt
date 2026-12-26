@@ -64,7 +64,7 @@ class HealthData(private val context: Context) {
         return Snapshot(workouts, weighIns)
     }
 
-    /** All bike rides Health Connect holds. Without [details] only start, duration and title, which takes far fewer reads. */
+    /** All bike rides Health Connect holds. Without [details] only start, duration, title and distance, which takes far fewer reads. */
     suspend fun bikeRides(details: Boolean = true): List<HealthRide> {
         if (status() != HealthConnectClient.SDK_AVAILABLE) return emptyList()
         val granted = granted()
@@ -78,14 +78,39 @@ class HealthData(private val context: Context) {
             sessions += response.records
             page = response.pageToken
         } while (!page.isNullOrEmpty())
-        return sessions.filter { it.exerciseType in bikeTypes }.map {
+        val bike = sessions.filter { it.exerciseType in bikeTypes }
+        // The distance limits the time that counts, so the widget needs it for the same level as the app.
+        val distances = if (details) emptyList() else distances(bike, granted)
+        return bike.map {
             val w = workout(it, if (details) granted else emptySet())
             HealthRide(
                 w.start, w.minutes, w.title, it.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
-                w.km, w.climbMeters, w.totalKcal ?: w.activeKcal,
+                if (details) w.km else distanceOf(it, distances), w.climbMeters, w.totalKcal ?: w.activeKcal,
             )
         }
     }
+
+    /** All distances from the apps that recorded [sessions], in few reads instead of one for each ride. */
+    private suspend fun distances(sessions: List<ExerciseSessionRecord>, granted: Set<String>): List<DistanceRecord> {
+        if (sessions.isEmpty() || HealthPermission.getReadPermission(DistanceRecord::class) !in granted) return emptyList()
+        val all = mutableListOf<DistanceRecord>()
+        var page: String? = null
+        do {
+            val response = client.readRecords(
+                ReadRecordsRequest(
+                    DistanceRecord::class, TimeRangeFilter.between(sessions.minOf { it.startTime }, sessions.maxOf { it.endTime }),
+                    dataOriginFilter = sessions.map { it.metadata.dataOrigin }.toSet(), pageSize = 5000, pageToken = page,
+                ),
+            )
+            all += response.records
+            page = response.pageToken
+        } while (!page.isNullOrEmpty())
+        return all
+    }
+
+    private fun distanceOf(session: ExerciseSessionRecord, distances: List<DistanceRecord>): Double? = distances
+        .filter { it.metadata.dataOrigin == session.metadata.dataOrigin && it.startTime >= session.startTime && it.startTime < session.endTime }
+        .ifEmpty { null }?.sumOf { it.distance.inKilometers }
 
     /** Weigh-ins of the last year, newest first. */
     suspend fun weighIns(): List<WeighIn> {

@@ -58,7 +58,7 @@ class RideWidget : AppWidgetProvider() {
             val until = fitness.until?.let { date(it, "EEE HH:mm") }
             // The exact time stays right even when Android delays the next refresh.
             val (title, detail) = when (fitness.phase) {
-                Phase.NONE -> "Go for a ride" to "At least ${Rules.MIN_MINUTES} minutes"
+                Phase.NONE -> "Go for a ride" to "At least ${Rules.MIN_MINUTES} minutes in a day"
                 Phase.REST -> "Rest and recover" to "Window opens $until"
                 Phase.OPEN -> "${timeLeft(fitness.left)} left" to "Ride by $until"
                 Phase.MISSED -> "Window missed" to "Losing ${Rules.LOSS_PER_DAY.toInt()} points a day"

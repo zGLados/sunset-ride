@@ -25,13 +25,13 @@ fun afterActive(from: Instant, time: Duration, pauses: List<Pause>): Instant =
 
 /** A counting ride during a running pause ends it. */
 fun endPauses(pauses: List<Pause>, rides: List<Ride>): List<Pause> = pauses.map { pause ->
-    val ride = rides.filter { it.minutes >= Rules.MIN_MINUTES && it.start >= pause.start }.minByOrNull { it.start }
+    val ride = countingRides(rides).firstOrNull { it.start >= pause.start }
     if (pause.end == null && ride != null) pause.copy(end = ride.start) else pause
 }
 
 /** Earliest possible start of a new pause: after the last counting ride and the last pause, at most 7 days ago. */
 fun earliestPause(rides: List<Ride>, pauses: List<Pause>, now: Instant): Instant {
-    val rideEnd = rides.filter { it.minutes >= Rules.MIN_MINUTES && it.start <= now }.maxOfOrNull { it.end }
+    val rideEnd = countingRides(rides.filter { it.start <= now }).maxOfOrNull { it.end }
     val pauseEnd = pauses.mapNotNull { it.end }.maxOrNull()
     return listOfNotNull(now.minus(Duration.ofDays(7)), rideEnd, pauseEnd).max().coerceAtMost(now)
 }

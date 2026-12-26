@@ -32,7 +32,7 @@ fun RecordsScreen(records: Records, onBack: () -> Unit) = Page("Records", onBack
         Card("Best values", Sand) {
             fun rideDay(ride: Ride) = date(ride.start, "d MMM yyyy")
             Best("Longest distance", records.longest?.let { number(it.km, 1, "km") }, records.longest?.let(::rideDay))
-            Best("Longest time", records.longestTime?.let { duration(it.minutes) }, records.longestTime?.let(::rideDay))
+            Best("Longest time", records.longestTime?.let { duration(it.countedMinutes.toLong()) }, records.longestTime?.let(::rideDay))
             Best("Most climb in a ride", records.climb?.let { number(it.climbMeters, 0, "m") }, records.climb?.let(::rideDay))
             Best("Best week", records.bestWeek?.let { number(it.km, 0, "km") }, records.bestWeek?.let { "from ${day(it.monday)}" })
             Best(

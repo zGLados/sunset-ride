@@ -46,9 +46,9 @@ data class Records(
 
 fun records(rides: List<Ride>, goals: Goals, pauses: List<Pause>, zone: ZoneId): Records {
     val sorted = rides.sortedBy { it.start }
-    val weeks = sorted.groupBy {
-        it.start.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    }
+    fun mondayOf(ride: Ride) = ride.start.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    val weeks = sorted.groupBy(::mondayOf)
+    val workoutWeeks = workouts(sorted, zone).groupBy(::mondayOf)
     val bestWeek = weeks.map { (monday, inside) -> WeekRecord(monday, inside.sumOf { it.km ?: 0.0 }) }
         .filter { it.km > 0 }.maxByOrNull { it.km }
     val totalKm = sorted.sumOf { it.km ?: 0.0 }
@@ -60,7 +60,7 @@ fun records(rides: List<Ride>, goals: Goals, pauses: List<Pause>, zone: ZoneId):
     var run = 0
     var monday = weeks.keys.firstOrNull()
     while (monday != null && monday <= weeks.keys.last()) {
-        val counting = weeks[monday].orEmpty().filter { it.minutes >= Rules.MIN_MINUTES }
+        val counting = workoutWeeks[monday].orEmpty()
         val from = monday.atStartOfDay(zone).toInstant()
         val to = monday.plusWeeks(1).atStartOfDay(zone).toInstant()
         if (counting.size >= goals.ridesPerWeek) {
@@ -79,7 +79,7 @@ fun records(rides: List<Ride>, goals: Goals, pauses: List<Pause>, zone: ZoneId):
         return list.firstOrNull { sum += it.km ?: 0.0; sum >= km }?.start
     }
     val longest = sorted.filter { it.km != null }.maxByOrNull { it.km!! }
-    val levels = sorted.filter { it.minutes >= Rules.MIN_MINUTES }.runningFold(Progress(0.0, null) to Instant.EPOCH) { (before, _), ride ->
+    val levels = countingRides(sorted, zone).runningFold(Progress(0.0, null) to Instant.EPOCH) { (before, _), ride ->
         before.plus(ride, goals, pauses) to ride.start
     }
     val badges = listOf(25, 50, 100).map { km ->
@@ -93,7 +93,7 @@ fun records(rides: List<Ride>, goals: Goals, pauses: List<Pause>, zone: ZoneId):
     } + Badge(BadgeKind.LEVEL, 4, levels.maxOf { levelOf(it.first.points) }.toDouble(), levels.firstOrNull { levelOf(it.first.points) == 4 }?.second)
 
     return Records(
-        longest, sorted.maxByOrNull { it.minutes },
+        longest, sorted.maxByOrNull { it.countedMinutes },
         sorted.filter { (it.climbMeters ?: 0.0) > 0 }.maxByOrNull { it.climbMeters!! },
         bestWeek, streak, totalKm, badges,
     )

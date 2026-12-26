@@ -56,6 +56,10 @@ class HealthDataTest {
         assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_BIKING, ride.type)
         assertEquals(17.5, ride.km!!, 0.01)
         assertNull("Climb was not written", ride.climbMeters)
+        // The widget reads fewer details, but needs the distance for the same level as the app
+        val quick = HealthData(context).bikeRides(details = false).first { it.start == start }
+        assertEquals(17.5, quick.km!!, 0.01)
+        assertEquals(17.5, HealthData(context).bikeRides().first { it.start == start }.km!!, 0.01)
         assertEquals(79.8, data.weighIns!!.first { it.time == end }.kg, 0.01)
     }
 }
