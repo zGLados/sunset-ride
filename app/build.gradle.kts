@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.zglados.sunsetride"
         minSdk = 28
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.0.1-test.10"
+        versionCode = 11
+        versionName = "0.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // The permanent key exists only on GitHub (secret) and with the owner. Other builds use the local debug key.
