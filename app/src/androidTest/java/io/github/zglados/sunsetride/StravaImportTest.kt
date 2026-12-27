@@ -2,7 +2,6 @@ package io.github.zglados.sunsetride
 
 import android.graphics.Color
 import android.widget.LinearLayout
-import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
@@ -47,7 +46,8 @@ class StravaImportTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val start = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(5, ChronoUnit.DAYS)
         val end = start.plus(62, ChronoUnit.MINUTES)
-        HealthConnectClient.getOrCreate(context).insertRecords(
+        writeTestData(
+            context,
             listOf(
                 ExerciseSessionRecord(
                     startTime = start, startZoneOffset = ZoneOffset.UTC, endTime = end, endZoneOffset = ZoneOffset.UTC,
@@ -90,7 +90,8 @@ class StravaImportTest {
                 StravaRide(100L + i, time, "Sample ride", "Ride", false, seconds, seconds, seconds * 6.1, 90.0, seconds * .13)
             },
         )
-        HealthConnectClient.getOrCreate(context).insertRecords(
+        writeTestData(
+            context,
             List(60) { i ->
                 WeightRecord(
                     time = Instant.now().minus(i.toLong(), ChronoUnit.DAYS).minusSeconds(60), zoneOffset = ZoneOffset.UTC,

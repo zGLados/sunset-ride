@@ -1,6 +1,5 @@
 package io.github.zglados.sunsetride
 
-import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -35,7 +34,8 @@ class HealthDataTest {
         val end = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(1, ChronoUnit.HOURS)
         val start = end.minus(45, ChronoUnit.MINUTES)
         val utc = ZoneOffset.UTC
-        HealthConnectClient.getOrCreate(context).insertRecords(
+        writeTestData(
+            context,
             listOf(
                 ExerciseSessionRecord(
                     startTime = start, startZoneOffset = utc, endTime = end, endZoneOffset = utc,
