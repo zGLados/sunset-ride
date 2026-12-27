@@ -83,7 +83,9 @@ class FitnessTest {
         // Monday to Friday at 8:00 and 17:00, for 6 weeks
         val days = (0 until 6L).flatMap { week -> listOf(1L, 2L, 3L, 6L, 7L).map { week * 7 + it } }
         val commute = days.flatMap { listOf(ride(it * 24 + 4), ride(it * 24 - 5)) }
-        assertEquals("long enough for the weekend", 48, suggestGoals(commute, now)!!.windowHours)
+        val goals = automaticGoals(commute, now, zone = ZoneOffset.UTC)
+        assertEquals("long enough for the weekend", 48, goals.windowHours)
+        assertEquals("there and back is one day", 5, goals.ridesPerWeek)
         // Every day: no break is longer than the rest, so the shortest window is enough
         val daily = (1..42L).map { ride(it * 24) }
         assertEquals(Goals.WINDOW.first, suggestGoals(daily, now)!!.windowHours)

@@ -15,11 +15,11 @@ private const val MIN_RIDES = 5
  * Goals that fit the last 8 weeks, or null with too few rides. Weeks without a ride are left out,
  * so a holiday does not pull the goals down.
  */
-fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList()): Goals? {
-    val counting = workouts(rides)
+fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): Goals? {
+    val counting = workouts(rides, zone)
     val active = (0 until WEEKS).filter { sevenDays(counting, now, it).isNotEmpty() }
     val weeks = active.map { sevenDays(counting, now, it) }
-    val riding = countingRides(rides)
+    val riding = countingRides(rides, zone)
     val recent = weeks.flatten().sortedBy { it.start }
     if (weeks.size < MIN_WEEKS || recent.size < MIN_RIDES) return null
 
@@ -35,7 +35,8 @@ fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyLis
     return Goals(
         km.coerceIn(Goals.KM),
         window.coerceIn(Goals.WINDOW),
-        median(weeks.map { it.size.toDouble() }).toInt().coerceIn(Goals.RIDES),
+        // Days, not rides: the way there and back would make a goal that a normal week misses
+        median(weeks.map { week -> week.distinctBy { it.start.atZone(zone).toLocalDate() }.size.toDouble() }).toInt().coerceIn(Goals.RIDES),
     )
 }
 
@@ -45,7 +46,7 @@ fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyLis
  */
 fun automaticGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): Goals {
     val monday = now.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    return suggestGoals(rides, monday.atStartOfDay(zone).toInstant(), pauses) ?: Goals()
+    return suggestGoals(rides, monday.atStartOfDay(zone).toInstant(), pauses, zone) ?: Goals()
 }
 
 internal fun median(values: List<Double>): Double {

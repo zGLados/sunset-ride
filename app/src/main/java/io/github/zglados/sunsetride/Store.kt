@@ -28,7 +28,7 @@ class Store(context: Context) {
             putInt("ridesPerWeek", value.ridesPerWeek)
         }
 
-    /** Goals follow the rides until the user sets own ones. Before v0.0.1-test.10 changed goals were always own ones. */
+    /** Goals follow the rides until the user sets own ones. Before v0.0.1 changed goals were always own ones. */
     var autoGoals: Boolean
         get() = saved.getBoolean("auto", goals == Goals())
         set(value) = saved.edit { putBoolean("auto", value) }
