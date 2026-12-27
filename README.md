@@ -18,6 +18,7 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Reminder** (off by default): one notification 6, 12 or 24 hours before the window ends, never during your quiet hours.
 - **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
 - **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
+- **Calories:** taken from Health Connect or the Strava import. If an outdoor ride comes without, the app estimates them from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)) and marks them with "ca.".
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
 ![An interrupted recording on the overview and on its own page, and a running recording with a simulated ride](docs/images/recording.png)

@@ -38,7 +38,7 @@ data class AppData(
     /** Started, but Android stopped it before the end. */
     val interrupted: Recording?,
 ) {
-    val rides: List<Ride> = mergeRides(healthRides, imported, recordings)
+    val rides: List<Ride> = withEstimatedCalories(mergeRides(healthRides, imported, recordings), weighIns)
 }
 
 class MainActivity : ComponentActivity() {

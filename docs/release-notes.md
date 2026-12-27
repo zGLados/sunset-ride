@@ -1,3 +1,4 @@
+- **Estimated calories:** outdoor rides that come without calories get an estimate from your weight, the distance and the ride time, marked with "ca.". Needs at least one weigh-in in Health Connect.
 - **Better suggestion for commuters:** the suggested workout window only looks at breaks longer than the rest. Two rides a day no longer lead to a window that is too short for a weekend.
 - **Ride time is rounded** to the nearest minute instead of cutting off the seconds, for recorded and imported rides.
 

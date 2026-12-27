@@ -31,6 +31,8 @@ data class Ride(
     val elapsedMinutes: Long? = null,
     /** Recorded by this app. */
     val recordingId: Long? = null,
+    /** No source knew the calories, see [withEstimatedCalories]. */
+    val kcalEstimated: Boolean = false,
 )
 
 data class WeighIn(val time: Instant, val kg: Double, val source: String)

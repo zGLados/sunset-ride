@@ -138,7 +138,7 @@ fun Ride.value(metric: Metric): Double = when (metric) {
     Metric.CALORIES -> kcal ?: 0.0
 }
 
-data class Bar(val label: String, val title: String, val value: Double, val rides: Int)
+data class Bar(val label: String, val title: String, val value: Double, val rides: Int, val estimated: Boolean = false)
 
 /** Totals of the last 8 calendar weeks (from Monday) or 6 months, oldest first. */
 fun bars(rides: List<Ride>, now: Instant, monthly: Boolean, metric: Metric, zone: ZoneId): List<Bar> {
@@ -150,7 +150,8 @@ fun bars(rides: List<Ride>, now: Instant, monthly: Boolean, metric: Metric, zone
         val from = if (monthly) first.minusMonths(i) else first.minusWeeks(i)
         val to = if (monthly) from.plusMonths(1) else from.plusWeeks(1)
         val inside = rides.filter { it.start.atZone(zone).toLocalDate().let { day -> day >= from && day < to } }
-        Bar(short.format(from), long.format(from), inside.sumOf { it.value(metric) }, inside.size)
+        val estimated = metric == Metric.CALORIES && inside.any { it.kcalEstimated }
+        Bar(short.format(from), long.format(from), inside.sumOf { it.value(metric) }, inside.size, estimated)
     }
 }
 

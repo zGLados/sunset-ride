@@ -105,8 +105,9 @@ fun HomeScreen(
             }
             item {
                 Card("Calories burned", Ink) {
-                    val kcal = week.mapNotNull { it.kcal }
-                    Text(if (kcal.isEmpty()) "No data in the last 7 days" else number(kcal.sum(), 0, "kcal in 7 days"), color = Ink)
+                    val known = week.filter { it.kcal != null }
+                    val sum = calories(known.sumOf { it.kcal ?: 0.0 }, known.any { it.kcalEstimated }, "kcal in 7 days")
+                    Text(if (known.isEmpty()) "No data in the last 7 days" else sum, color = Ink)
                 }
             }
             item { Heading("Settings") }

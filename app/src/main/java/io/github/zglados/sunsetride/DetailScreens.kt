@@ -76,6 +76,12 @@ fun RidesScreen(
         item { Choice(listOf(false to "Weeks", true to "Months"), monthly) { monthly = it } }
         item { Choice(Metric.entries.map { it to it.label }, metric) { metric = it } }
         item { BarChart(bars(rides, now, monthly, metric, ZoneId.systemDefault()), metric, color) }
+        if (metric == Metric.CALORIES && rides.any { it.kcalEstimated }) item {
+            Text(
+                "ca. = estimated from your weight, the distance and the ride time, because the ride came without calories.",
+                color = Soft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp),
+            )
+        }
         item { Heading("Latest rides") }
         if (rides.isEmpty()) item { Text("No rides yet.", color = Ink, modifier = Modifier.padding(6.dp)) }
         items(rides.take(50)) { RideRow(it) }
@@ -99,24 +105,24 @@ private fun RideRow(ride: Ride) = Column(Modifier.padding(horizontal = 6.dp)) {
     val details = listOfNotNull(
         date(ride.start, "EEE d MMM yyyy"), duration(ride.minutes),
         ride.countedMinutes.toLong().takeIf { it < ride.minutes }?.let { "${duration(it)} count" },
-        ride.climbMeters?.let { number(it, 0, "m up") }, ride.kcal?.let { number(it, 0, "kcal") },
+        ride.climbMeters?.let { number(it, 0, "m up") }, ride.kcal?.let { calories(it, ride.kcalEstimated) },
         "indoor".takeIf { ride.indoor }, "recorded here".takeIf { ride.recordingId != null },
     )
     Text(details.joinToString(), color = Soft, fontSize = 14.sp)
     HorizontalDivider(Modifier.padding(top = 10.dp), color = Grid)
 }
 
-private fun format(value: Double, metric: Metric) = when (metric) {
+private fun format(value: Double, metric: Metric, estimated: Boolean) = when (metric) {
     Metric.DISTANCE -> number(value, 0, "km")
     Metric.TIME -> duration(value.toLong())
-    Metric.CALORIES -> number(value, 0, "kcal")
+    Metric.CALORIES -> calories(value, estimated)
 }
 
 @Composable
 private fun BarChart(bars: List<Bar>, metric: Metric, color: Color) {
     var selected by remember(bars.size) { mutableIntStateOf(bars.lastIndex) }
     val max = bars.maxOf { it.value }.coerceAtLeast(1.0)
-    fun text(b: Bar) = "${b.title}: ${format(b.value, metric)}, ${b.rides} ${if (b.rides == 1) "ride" else "rides"}"
+    fun text(b: Bar) = "${b.title}: ${format(b.value, metric, b.estimated)}, ${b.rides} ${if (b.rides == 1) "ride" else "rides"}"
     Column {
         Text(text(bars[selected]), color = Ink, fontWeight = FontWeight.Medium, modifier = Modifier.padding(6.dp))
         Row(Modifier.fillMaxWidth().height(160.dp)) {
