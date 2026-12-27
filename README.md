@@ -8,7 +8,7 @@ Android app idea for cyclists: rides and body weight from Health Connect, shown 
 
 ## Status
 
-Early test version. Get the APK from the [releases](https://github.com/zGLados/sunset-ride/releases). It only reads Health Connect and has no internet permission.
+Early version. [Download the newest APK](https://github.com/zGLados/sunset-ride/releases/latest/download/sunset-ride.apk) or look at all [releases](https://github.com/zGLados/sunset-ride/releases). It only reads Health Connect and has no internet permission.
 
 - **Ride Workout:** at least 15 minutes of riding in a day complete the workout, short rides are added up. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h.
 - **Ride recording** (new, still being tested): speed, distance, ride time without stops and climb with GPS, also with the screen off. If Android stops the app, you get a message and a tap goes on. A ride that Strava records too counts once. No map and no upload to Strava.
@@ -19,6 +19,7 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
 - **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
 - **Calories:** taken from Health Connect or the Strava import. If an outdoor ride comes without, the app estimates them from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)) and marks them with "ca.", adjusted to your rides that came with calories.
+- **New versions:** **Settings** shows the installed version and opens the download of the newest one in your browser. It installs over the old one and keeps your data. The app itself stays offline, so it cannot tell you that there is a new version.
 - **Test data:** under **Settings** you can share or save a ZIP file that helps to find errors: rides, weight, goals, phone model and a log. GPS tracks are only in it if you switch them on. Nothing is sent by itself.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
@@ -28,7 +29,7 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 
 ![A running pause on the overview and the Ride Workout page, and the records with the next badges](docs/images/pause-records.png)
 
-![Settings with the import and the test data to share or save](docs/images/settings.png)
+![Settings with the import, the installed version and the test data to share or save](docs/images/settings.png)
 
 Your goals are part of Android's backup to your Google account, if you use it. Rides, recorded tracks, weight, levels, pauses and the reminder settings are not; they stay on the phone.
 

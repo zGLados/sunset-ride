@@ -43,7 +43,7 @@ jobs:
           perms=$("$tools/aapt2" dump permissions "$apk")
           echo "$perms"
           if echo "$perms" | grep -E 'INTERNET|BACKGROUND_LOCATION|health\.WRITE_'; then exit 1; fi
-          mkdir out && cp "$apk" out/sunset-ride-test.apk
+          mkdir out && cp "$apk" out/sunset-ride.apk
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: out/, retention-days: 7 }
       - uses: actions/upload-artifact@v7
@@ -96,6 +96,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: apk, path: out }
-      - run: gh release create "$GITHUB_REF_NAME" out/sunset-ride-test.apk --prerelease --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
+      # The app links to the APK of the latest release, so its name must stay. Tags like v0.1.0-test.1 are no latest release.
+      - run: |
+          case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$GITHUB_REF_NAME" out/sunset-ride.apk "$kind" --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}

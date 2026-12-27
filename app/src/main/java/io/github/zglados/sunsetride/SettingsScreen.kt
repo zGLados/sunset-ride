@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -20,7 +21,34 @@ fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = P
             Text("Add old rides from Strava, check what Health Connect delivers", color = Soft)
         }
     }
+    item { UpdateCard() }
     item { TestDataCard(app) }
+}
+
+private const val RELEASES = "https://github.com/zGLados/sunset-ride/releases/latest"
+
+/** The app has no internet access, so the browser does the download and the app cannot tell if there is a new version. */
+@Composable
+private fun UpdateCard() {
+    val context = LocalContext.current
+    val browser = LocalUriHandler.current
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+    var failed by remember { mutableStateOf(false) }
+    fun open(address: String) {
+        failed = try {
+            browser.openUri(address)
+            false
+        } catch (_: IllegalArgumentException) {
+            true
+        }
+    }
+    Card("App version", Ink) {
+        Text("Installed: $version", color = Ink)
+        Text("Your browser downloads the newest version. Open the file to install it over this one, your data stays.", color = Soft)
+        Action("Download newest version") { open("$RELEASES/download/sunset-ride.apk") }
+        Action("What is new?") { open(RELEASES) }
+        if (failed) Text("No browser found.", color = Warn)
+    }
 }
 
 @Composable

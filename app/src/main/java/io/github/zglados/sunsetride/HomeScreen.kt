@@ -118,7 +118,7 @@ fun HomeScreen(
             }
             item {
                 Card("Settings", Ink, { open(Screen.SETTINGS) }, { IconSpot(Icons.SETTINGS, Ink) }) {
-                    Text("Strava import, Health Connect, share test data", color = Soft)
+                    Text("Import, new version, share test data", color = Soft)
                 }
             }
             item {
