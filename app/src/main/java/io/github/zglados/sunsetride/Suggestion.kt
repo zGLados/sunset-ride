@@ -36,7 +36,7 @@ fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyLis
     )
 }
 
-private fun median(values: List<Double>): Double {
+internal fun median(values: List<Double>): Double {
     val sorted = values.sorted()
     val middle = sorted.size / 2
     return if (sorted.size % 2 == 1) sorted[middle] else (sorted[middle - 1] + sorted[middle]) / 2

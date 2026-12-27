@@ -53,6 +53,18 @@ class CaloriesTest {
     }
 
     @Test
+    fun ridesWithCaloriesAdjustTheEstimate() {
+        val open = ride(20.8, 60)
+        fun known(vararg kcal: Double) = kcal.mapIndexed { i, it -> ride(20.8, 60, kcal = it, daysAgo = i + 1L) }
+        fun estimated(others: List<Ride>) = withEstimatedCalories(others + open, listOf(weight(80.0, 1))).single { it.kcalEstimated }.kcal!!
+        assertEquals("the middle one of three", 448.0, estimated(known(400.0, 448.0, 900.0)), 0.01)
+        assertEquals("too few", 640.0, estimated(known(400.0, 448.0)), 0.01)
+        assertEquals("0 kcal is no measurement", 640.0, estimated(known(400.0, 448.0, 0.0)), 0.01)
+        val indoor = ride(20.8, 60, kcal = 300.0, indoor = true)
+        assertEquals("indoor rides say nothing about outdoor ones", 640.0, estimated(known(400.0, 448.0) + indoor), 0.01)
+    }
+
+    @Test
     fun totalsShowIt() {
         val rides = withEstimatedCalories(listOf(ride(20.8, 60), ride(15.0, 42, kcal = 512.0, daysAgo = 7)), listOf(weight(80.0, 1)))
         val bars = bars(rides, now, false, Metric.CALORIES, ZoneOffset.UTC).takeLast(2)
