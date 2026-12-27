@@ -14,7 +14,9 @@ permissions:
   contents: read
 
 jobs:
+  # Tags are not tested again: the release takes the APK from the run on main.
   build:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,7 +51,18 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: room-schema, path: app/schemas/, retention-days: 7 }
 
+  # Two emulators at the same time: the tests inside the app, and the scripts that kill, update and restart things.
   emulator:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: app
+            build: ":app:assembleDebug :app:assembleDebugAndroidTest"
+          - part: phone
+            build: ":app:assembleDebug"
+    name: emulator (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -57,7 +70,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: ./gradlew ${{ matrix.build }}
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -71,15 +84,11 @@ jobs:
           disable-animations: true
           script: |
             adb shell settings put global hide_error_dialogs 1
-            ./gradlew :app:connectedDebugAndroidTest || { adb logcat -d -t 20000 > logcat.txt; exit 1; }
-            mkdir -p screens && for s in home picture record recording rides distance consistency weight records goals settings data widget paused pause; do adb pull /sdcard/Download/app-$s.png screens/; done
-            .github/test-goals-survive.sh
-            .github/test-recording.sh
-            .github/test-reminder.sh
+            .github/emulator-${{ matrix.part }}.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: emulator
+          name: emulator-${{ matrix.part }}
           path: |
             screens/
             logcat.txt
@@ -88,17 +97,18 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, emulator]
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
       contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with: { name: apk, path: out }
+      - run: .github/fetch-tested-apk.sh "$GITHUB_SHA" "$GITHUB_REF_NAME"
       # The app links to the APK of the latest release, so its name must stay. Tags like v0.1.0-test.1 are no latest release.
       - run: |
           case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
           gh release create "$GITHUB_REF_NAME" out/sunset-ride.apk "$kind" --title "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
-        env:
-          GH_TOKEN: ${{ github.token }}
