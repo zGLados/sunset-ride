@@ -13,12 +13,13 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 - **Ride Workout:** at least 15 minutes of riding in a day complete the workout, short rides are added up. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h.
 - **Ride recording** (new, still being tested): speed, distance, ride time without stops and climb with GPS, also with the screen off. If Android stops the app, you get a message and a tap goes on. A ride that Strava records too counts once. No map and no upload to Strava.
 - **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
-- **Goals & widget:** change the weekly distance, the length of the workout window and the rides per week, or take over the suggestion from your last 8 weeks. The home screen widget shows your level and the time left for the next ride.
+- **Goals & widget:** weekly distance, length of the workout window and rides per week follow your last 8 weeks and change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides), and you can always set your own. The home screen widget shows your level and the time left for the next ride.
 - **Pause:** sick or on holiday? A pause stops the clock, also up to 7 days back, so your level does not drop. Your next ride ends it.
 - **Reminder** (off by default): one notification 6, 12 or 24 hours before the window ends, never during your quiet hours.
 - **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
 - **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
 - **Calories:** taken from Health Connect or the Strava import. If an outdoor ride comes without, the app estimates them from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)) and marks them with "ca.", adjusted to your rides that came with calories.
+- **Test data:** under **Settings** you can share or save a ZIP file that helps to find errors: rides, weight, goals, phone model and a log. GPS tracks are only in it if you switch them on. Nothing is sent by itself.
 - **Weight:** 7-day average from the weigh-ins in Health Connect.
 
 ![An interrupted recording on the overview and on its own page, and a running recording with a simulated ride](docs/images/recording.png)
@@ -26,6 +27,8 @@ Early test version. Get the APK from the [releases](https://github.com/zGLados/s
 ![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
 
 ![A running pause on the overview and the Ride Workout page, and the records with the next badges](docs/images/pause-records.png)
+
+![Settings with the import and the test data to share or save](docs/images/settings.png)
 
 Your goals are part of Android's backup to your Google account, if you use it. Rides, recorded tracks, weight, levels, pauses and the reminder settings are not; they stay on the phone.
 
@@ -36,7 +39,7 @@ Levels are game values, not a fitness measurement. The first design is still the
 Health Connect may not hold rides from before you connected Strava. The app can add them from Strava's account export:
 
 1. Request the download of your data on the Strava website (account settings). Only use the download: the same page can also delete your account.
-2. Save the ZIP file on your phone and tap **Import & data**, then **Import Strava export**.
+2. Save the ZIP file on your phone and tap **Settings**, **Import & Health Connect**, then **Import Strava export**.
 3. Check the preview, then save.
 
 Only bike rides are imported (date, name, duration, distance, climb, calories). GPS tracks are not read. A ride that is also in Health Connect counts once, and importing again does not create duplicates. Everything stays on the phone. English and German exports are supported so far.

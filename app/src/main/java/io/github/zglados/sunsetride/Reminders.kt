@@ -47,6 +47,7 @@ object Reminders {
         val pending = PendingIntent.getBroadcast(
             context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        AppLog.add("Reminder planned: ${time ?: "none"}")
         // Not exact on purpose: needs no extra permission and saves battery.
         if (time == null) alarms.cancel(pending) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time.toEpochMilli(), pending)
 
@@ -78,6 +79,7 @@ object Reminders {
                 .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(fitness.left.toMillis()).build(),
         )
         store.remindedAfter = lastEnd
+        AppLog.add("Reminder shown")
     }
 }
 
@@ -93,6 +95,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     if (withTimeoutOrNull(8_000) { readNewRides(app) } == true) RideWidget.show(app)
                 } catch (e: Exception) {
                     Log.w("ReminderReceiver", "Could not read new rides", e)
+                    AppLog.add("Reminder: cannot read new rides", e)
                 }
                 Reminders.remind(app, intent)
                 Reminders.plan(app)

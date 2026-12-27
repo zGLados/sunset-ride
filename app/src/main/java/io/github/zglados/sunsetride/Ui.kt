@@ -73,6 +73,7 @@ object Icons {
     const val PAUSE = "M8,5v14M16,5v14"
     const val BELL = "M6,17v-6a6,6 0 0,1 12,0v6l2,1h-16l2,-1M10,21h4M12,3v2"
     const val RECORD = "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
+    const val SETTINGS = "M4,7h9M17,7h3M13,7a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M4,17h3M11,17h9M7,17a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }
 
@@ -107,7 +108,7 @@ fun Ring(progress: Float, color: Color, icon: String, iconColor: Color = color) 
 
 /** A screen with a back button and a title. */
 @Composable
-fun Page(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
+fun Page(title: String, onBack: () -> Unit, backTo: String = "Fitness", content: LazyListScope.() -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().background(Background).systemBarsPadding().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -119,7 +120,7 @@ fun Page(title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LineIcon(Icons.BACK, Soft, 22.dp)
-                Text("Fitness", color = Soft)
+                Text(backTo, color = Soft)
             }
             Text(title, color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
         }

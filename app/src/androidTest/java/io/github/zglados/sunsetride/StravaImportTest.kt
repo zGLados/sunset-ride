@@ -46,7 +46,7 @@ class StravaImportTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val start = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(5, ChronoUnit.DAYS)
         val end = start.plus(62, ChronoUnit.MINUTES)
-        writeTestData(
+        writeToHealthConnect(
             context,
             listOf(
                 ExerciseSessionRecord(
@@ -90,7 +90,7 @@ class StravaImportTest {
                 StravaRide(100L + i, time, "Sample ride", "Ride", false, seconds, seconds, seconds * 6.1, 90.0, seconds * .13)
             },
         )
-        writeTestData(
+        writeToHealthConnect(
             context,
             List(60) { i ->
                 WeightRecord(

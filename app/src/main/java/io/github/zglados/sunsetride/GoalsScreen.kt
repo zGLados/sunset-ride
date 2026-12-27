@@ -40,13 +40,13 @@ import java.util.Locale
 
 @Composable
 fun GoalsScreen(
-    goals: Goals, rides: List<Ride>, pauses: List<Pause>, reminder: Reminder, now: Instant, background: Boolean,
-    onAllow: () -> Unit, onChange: (Goals) -> Unit, onReminder: (Reminder) -> Unit, onBack: () -> Unit,
+    goals: Goals, auto: Boolean, rides: List<Ride>, pauses: List<Pause>, reminder: Reminder, now: Instant, background: Boolean,
+    onAllow: () -> Unit, onChange: (Goals) -> Unit, onAuto: () -> Unit, onReminder: (Reminder) -> Unit, onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val widgets = remember { AppWidgetManager.getInstance(context) }
     Page("Goals & widget", onBack) {
-        item { SuggestionCard(goals, suggestGoals(rides, now, pauses), onChange) }
+        item { AutomaticCard(goals, auto, rides, pauses, now, onAuto) }
         item {
             Card("Weekly Distance", Rose) {
                 Text("Your goal for 7 days.", color = Soft)
@@ -91,17 +91,19 @@ fun GoalsScreen(
 }
 
 @Composable
-private fun SuggestionCard(goals: Goals, suggestion: Goals?, onChange: (Goals) -> Unit) = Card("Suggested from your rides", Ink) {
-    if (suggestion == null) {
-        Text("Needs at least 5 rides in 3 of the last 8 weeks. Importing your Strava export helps.", color = Soft)
+private fun AutomaticCard(goals: Goals, auto: Boolean, rides: List<Ride>, pauses: List<Pause>, now: Instant, onAuto: () -> Unit) = Card("Automatic goals", Ink) {
+    val automatic = automaticGoals(rides, now, pauses)
+    if (auto) {
+        Text("On. They follow your rides of the last 8 weeks and change on Mondays only. Change a value below to set your own goals.", color = Soft)
+        if (automatic == Goals()) Text("Until there are at least 5 rides in 3 weeks, the standard goals count. Importing your Strava export helps.", color = Soft)
         return@Card
     }
-    Text("Based on the weeks you rode in the last 8 weeks. Your goals only change when you tap the button.", color = Soft)
+    Text("Off, you have set your own goals. Automatic ones would be:", color = Soft)
     fun compare(new: Int, now: Int) = if (new == now) "$new, as now" else "$new, now $now"
-    Line("Kilometres a week", compare(suggestion.km, goals.km))
-    Line("Workout window in hours", compare(suggestion.windowHours, goals.windowHours))
-    Line("Rides per week", compare(suggestion.ridesPerWeek, goals.ridesPerWeek))
-    if (suggestion != goals) Action("Use these goals", main = true) { onChange(suggestion) }
+    Line("Kilometres a week", compare(automatic.km, goals.km))
+    Line("Workout window in hours", compare(automatic.windowHours, goals.windowHours))
+    Line("Rides per week", compare(automatic.ridesPerWeek, goals.ridesPerWeek))
+    Action("Use automatic goals", main = true, onClick = onAuto)
 }
 
 @Composable

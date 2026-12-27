@@ -14,6 +14,8 @@ internal suspend fun readNewRides(context: Context): Boolean {
     val store = Store(context)
     val pauses = endPauses(store.pauses, rides)
     store.pauses = pauses
+    if (store.autoGoals) store.goals = automaticGoals(rides, Instant.now(), pauses)
     store.progress = progress(rides, Instant.now(), store.goals, pauses)
+    AppLog.add("Background: ${rides.size} rides, last end ${store.progress.lastEnd}")
     return true
 }

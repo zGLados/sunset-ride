@@ -1,6 +1,9 @@
 package io.github.zglados.sunsetride
 
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -34,6 +37,15 @@ fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyLis
         window.coerceIn(Goals.WINDOW),
         median(weeks.map { it.size.toDouble() }).toInt().coerceIn(Goals.RIDES),
     )
+}
+
+/**
+ * The goals while the user has not set own ones: the suggestion, or the standard goals without enough rides. They stay
+ * the same from Monday to Sunday, so neither goals nor level jump after a ride.
+ */
+fun automaticGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyList(), zone: ZoneId = ZoneId.systemDefault()): Goals {
+    val monday = now.atZone(zone).toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    return suggestGoals(rides, monday.atStartOfDay(zone).toInstant(), pauses) ?: Goals()
 }
 
 internal fun median(values: List<Double>): Double {

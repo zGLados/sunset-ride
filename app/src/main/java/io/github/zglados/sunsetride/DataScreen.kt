@@ -28,7 +28,7 @@ fun DataScreen(app: AppData, health: HealthData, onAllow: () -> Unit, onChange: 
             error = "${e.javaClass.simpleName}: ${e.message}"
         }
     }
-    Page("Import & data", onBack) {
+    Page("Import & Health Connect", onBack, "Settings") {
         item { ImportSection(app.imported, app.healthRides, app.rides, onChange) }
         item {
             Card("Health Connect", Mint) {

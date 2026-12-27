@@ -1,3 +1,6 @@
+- **Automatic goals:** goals now follow your rides of the last 8 weeks and change on Mondays only. Without enough rides the standard goals count. If you have changed your goals before, they stay; tap **Use automatic goals** under **Goals & widget** to switch.
+- **Settings:** import and Health Connect moved to their own menu.
+- **Test data:** share or save a ZIP file that helps to find errors, with a new log of recordings (GPS, screen, battery), background work and crashes. GPS tracks are only in it if you switch them on. Nothing is sent by itself.
 - **Better calorie estimate:** with at least 3 outdoor rides that came with calories, the estimate is adjusted to them. The first version was too high for some riders.
 
 **Since `v0.0.1-test.9`:**

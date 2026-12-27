@@ -38,6 +38,7 @@ class RideWidget : AppWidgetProvider() {
                 }
             } catch (e: Exception) {
                 Log.w("RideWidget", "Could not read new rides", e)
+                AppLog.add("Widget: cannot read new rides", e)
             } finally {
                 pending.finish()
             }

@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -53,6 +54,13 @@ class RecordingService : Service(), LocationListener {
     private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
+    // Only for the log
+    private var lastLog = 0L
+    private var logged: Pair<Gps, Boolean>? = null
+    private var fixes = 0
+    private var refused = 0
+    private var longestGap = 0L
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -81,6 +89,7 @@ class RecordingService : Service(), LocationListener {
             }
         } catch (e: Exception) {
             Log.w(TAG, "Cannot record", e)
+            AppLog.add("Recording cannot start", e)
             interrupted()
             return
         }
@@ -99,6 +108,7 @@ class RecordingService : Service(), LocationListener {
             }
             // After an interruption nothing is missing if the ride just went on, see RideMeter.
             recording = open.with(meter)
+            AppLog.add("Recording ${open.id} ${if (meter.meters > 0) "goes on" else "started"}, paused ${open.paused}")
             starting = false
             if (!open.paused) listen()
             ticker = work.launch {
@@ -134,8 +144,14 @@ class RecordingService : Service(), LocationListener {
             if (location.hasAltitude()) location.altitude else null,
             if (location.hasSpeed()) location.speed else null,
         )
-        if (!meter.add(point)) return
-        lastFix = SystemClock.elapsedRealtime()
+        if (!meter.add(point)) {
+            refused++
+            return
+        }
+        val time = SystemClock.elapsedRealtime()
+        if (lastFix > 0) longestGap = maxOf(longestGap, time - lastFix)
+        lastFix = time
+        fixes++
         unsaved += TrackPoint(current.id, meter.segment, point)
         recording = current.with(meter)
         if (unsaved.size >= SAVE_EVERY) save()
@@ -161,6 +177,7 @@ class RecordingService : Service(), LocationListener {
         if (paused) stopListening()
         meter.newSegment()
         recording = current.copy(paused = paused)
+        AppLog.add(if (paused) "Recording paused" else "Recording goes on after a pause")
         save()
         if (!paused) listen()
         publish()
@@ -175,6 +192,7 @@ class RecordingService : Service(), LocationListener {
         save()
         work.launch {
             val kept = lock.withLock { dao.finish(current, System.currentTimeMillis()) }
+            AppLog.add("Recording ${current.id} finished, kept $kept. ${status(current)}")
             recording = null
             state.value = null
             val text = if (kept) "Ride saved: ${number(current.km, 1, "km")}" else "Not saved: less than 100 m"
@@ -193,12 +211,33 @@ class RecordingService : Service(), LocationListener {
             fresh -> Gps.GOOD
             else -> Gps.SEARCHING
         }
+        logStatus(current, gps)
         val live = Live(current, meter.speed, gps)
         val before = state.value
         state.value = live
         if (before == null || shown(before) != shown(live)) {
             getSystemService(NotificationManager::class.java).notify(ID, notification(live))
         }
+    }
+
+    /** Every 5 minutes, and when the GPS signal or the screen changes. */
+    private fun logStatus(current: Recording, gps: Gps) {
+        val now = gps to getSystemService(PowerManager::class.java).isInteractive
+        val time = SystemClock.elapsedRealtime()
+        if (now == logged && time - lastLog < 5 * 60_000) return
+        logged = now
+        lastLog = time
+        AppLog.add("GPS $gps, screen ${if (now.second) "on" else "off"}. ${status(current)}")
+        fixes = 0
+        refused = 0
+        longestGap = 0
+    }
+
+    private fun status(current: Recording): String {
+        val battery = getSystemService(BatteryManager::class.java)
+        return "Battery ${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %, charging ${battery.isCharging}, " +
+            "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
+            "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms"
     }
 
     private fun shown(live: Live): String {
@@ -231,6 +270,7 @@ class RecordingService : Service(), LocationListener {
 
     private fun interrupted() {
         work.launch {
+            AppLog.add("Recording was interrupted by Android")
             if (dao.unfinished()?.paused == false) showInterrupted()
             stopSelf()
         }
@@ -259,6 +299,7 @@ class RecordingService : Service(), LocationListener {
         stopListening()
         // Stopped without finish(): save what is there, the app offers to go on.
         if (recording != null && !finishing) {
+            AppLog.add("Recording service stopped before the end")
             save()
             state.value = null
         }

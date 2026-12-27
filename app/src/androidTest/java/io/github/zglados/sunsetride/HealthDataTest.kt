@@ -34,7 +34,7 @@ class HealthDataTest {
         val end = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(1, ChronoUnit.HOURS)
         val start = end.minus(45, ChronoUnit.MINUTES)
         val utc = ZoneOffset.UTC
-        writeTestData(
+        writeToHealthConnect(
             context,
             listOf(
                 ExerciseSessionRecord(

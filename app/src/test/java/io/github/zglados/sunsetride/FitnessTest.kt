@@ -68,6 +68,17 @@ class FitnessTest {
     }
 
     @Test
+    fun automaticGoalsNeedRidesAndChangeOnMondays() {
+        assertEquals("standard goals without rides", Goals(), automaticGoals(emptyList(), now, zone = ZoneOffset.UTC))
+        val rides = (0 until 6L).flatMap { week -> listOf(5L, 7L, 9L).map { ride((week * 7 + it) * 24, km = 30.0) } }
+        val goals = automaticGoals(rides, now, zone = ZoneOffset.UTC)
+        assertEquals(Goals(100, 48, 3), goals)
+        // Rides of this week, or another day of it, change nothing until Monday
+        assertEquals(goals, automaticGoals(rides + ride(20, km = 300.0) + ride(40, km = 300.0), now, zone = ZoneOffset.UTC))
+        assertEquals(goals, automaticGoals(rides, now.plus(Duration.ofDays(3)), zone = ZoneOffset.UTC))
+    }
+
+    @Test
     fun suggestedWindowForCommuters() {
         // Monday to Friday at 8:00 and 17:00, for 6 weeks
         val days = (0 until 6L).flatMap { week -> listOf(1L, 2L, 3L, 6L, 7L).map { week * 7 + it } }

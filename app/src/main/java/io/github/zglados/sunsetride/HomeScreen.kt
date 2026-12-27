@@ -110,15 +110,15 @@ fun HomeScreen(
                     Text(if (known.isEmpty()) "No data in the last 7 days" else sum, color = Ink)
                 }
             }
-            item { Heading("Settings") }
+            item { Heading("Goals & settings") }
             item {
                 Card("Goals & widget", Ink, { open(Screen.GOALS) }, { IconSpot(Icons.TARGET, Ink) }) {
                     Text("${goals.km} km a week, ${goals.windowHours}-hour window, reminder", color = Soft)
                 }
             }
             item {
-                Card("Import & data", Ink, { open(Screen.DATA) }, { IconSpot(Icons.IMPORT, Ink) }) {
-                    Text("Add old rides from Strava, check Health Connect", color = Soft)
+                Card("Settings", Ink, { open(Screen.SETTINGS) }, { IconSpot(Icons.SETTINGS, Ink) }) {
+                    Text("Strava import, Health Connect, share test data", color = Soft)
                 }
             }
             item {
@@ -134,7 +134,7 @@ fun HomeScreen(
 fun changeText(kg: Double) = (if (kg < 0) "Down " else "Up ") + number(abs(kg), 1, "kg in 30 days")
 
 @Composable
-private fun IconSpot(icon: String, color: Color) =
+internal fun IconSpot(icon: String, color: Color) =
     Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) { LineIcon(icon, color, 36.dp) }
 
 @Composable

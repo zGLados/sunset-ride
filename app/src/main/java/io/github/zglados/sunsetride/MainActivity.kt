@@ -24,7 +24,7 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, DATA }
+enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, SETTINGS, DATA }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
     private fun App(health: HealthData, database: RideDatabase, store: Store) {
         var data by remember { mutableStateOf<AppData?>(null) }
         var goals by remember { mutableStateOf(store.goals) }
+        var autoGoals by remember { mutableStateOf(store.autoGoals) }
         var pauses by remember { mutableStateOf(store.pauses) }
         var reminder by remember { mutableStateOf(store.reminder) }
         var seenBadges by remember { mutableStateOf(store.seenBadges) }
@@ -98,18 +99,21 @@ class MainActivity : ComponentActivity() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                AppLog.add("Cannot read Health Connect", e)
                 // Keep what was read before, for example when Health Connect limits the reads.
                 AppData(
                     available, data?.granted.orEmpty(), data?.healthRides.orEmpty(), imported,
                     data?.weighIns.orEmpty(), "Health Connect: ${e.message}", recordings, interrupted,
                 )
             }
+            data?.let { AppLog.add("App read ${it.healthRides.size} + ${it.imported.size} + ${it.recordings.size} rides, shows ${it.rides.size}") }
             pauses = store.pauses // a ride may have ended the pause in the background
             now = Instant.now()
         }
-        LaunchedEffect(data, goals, pauses, reminder) {
+        LaunchedEffect(data, goals, autoGoals, pauses, reminder) {
             val current = data ?: return@LaunchedEffect
             store.goals = goals
+            store.autoGoals = autoGoals
             // After a failed read the widget keeps its last known state.
             if (current.error == null) {
                 val ended = endPauses(pauses, current.rides)
@@ -117,6 +121,11 @@ class MainActivity : ComponentActivity() {
                     store.pauses = ended
                     pauses = ended
                     return@LaunchedEffect // runs again with the new pauses
+                }
+                val automatic = if (autoGoals) automaticGoals(current.rides, Instant.now(), pauses) else goals
+                if (automatic != goals) {
+                    goals = automatic
+                    return@LaunchedEffect // runs again with the new goals
                 }
                 store.progress = progress(current.rides, Instant.now(), goals, pauses)
             }
@@ -130,8 +139,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         val home = { screen = Screen.HOME }
+        val settings = { screen = Screen.SETTINGS }
         val allow = { ask.launch(health.permissionsToRequest()) }
-        BackHandler(enabled = screen != Screen.HOME, onBack = home)
+        BackHandler(enabled = screen != Screen.HOME, onBack = if (screen == Screen.DATA) settings else home)
 
         val changePauses = { new: List<Pause> ->
             store.pauses = new
@@ -146,8 +156,8 @@ class MainActivity : ComponentActivity() {
             screen == Screen.RECORD -> RecordScreen(live, d.interrupted, d.recordings, { refresh++ }, home)
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
             screen == Screen.GOALS -> GoalsScreen(
-                goals, d.rides, pauses, reminder, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted,
-                allow, { goals = it }, { store.reminder = it; reminder = it }, home,
+                goals, autoGoals, d.rides, pauses, reminder, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted,
+                allow, { goals = it; autoGoals = false }, { autoGoals = true }, { store.reminder = it; reminder = it }, home,
             )
             screen == Screen.RECORDS -> {
                 RecordsScreen(records, home)
@@ -156,7 +166,8 @@ class MainActivity : ComponentActivity() {
                     seenBadges = store.seenBadges
                 }
             }
-            screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, home)
+            screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, settings)
+            screen == Screen.SETTINGS -> SettingsScreen(d, { screen = it }, home)
             else -> RidesScreen(screen, d.rides, goals, pauses, now, changePauses, home)
         }
     }
