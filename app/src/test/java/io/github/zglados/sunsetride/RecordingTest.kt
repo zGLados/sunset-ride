@@ -137,6 +137,17 @@ class RecordingTest {
     }
 
     @Test
+    fun rideTimeIsRounded() {
+        val ride = { seconds: Long -> mergeRides(emptyList(), emptyList(), listOf(own(7, 0, 50, 15.0).copy(movingMillis = seconds * 1000))).single() }
+        assertEquals(42L, ride(42 * 60 + 29).minutes)
+        assertEquals(43L, ride(42 * 60 + 30).minutes)
+        assertEquals(43.0, ride(42 * 60 + 59).countedMinutes, 0.0)
+        // The import too
+        val strava = StravaRide(1, begin / 1000, "Loop", "Ride", false, 2940, 2682, 15_050.0, null, null) // 44:42
+        assertEquals(45L, mergeRides(emptyList(), listOf(strava)).single().minutes)
+    }
+
+    @Test
     fun interruptedRecordingDoesNotReplaceTheWholeRide() {
         val whole = health(0, 50, 15.0)
         val ride = mergeRides(listOf(whole), emptyList(), listOf(own(7, 0, 12, 3.5))).single()

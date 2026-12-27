@@ -22,9 +22,12 @@ fun suggestGoals(rides: List<Ride>, now: Instant, pauses: List<Pause> = emptyLis
 
     // A typical week plus 10 percent, in steps of 10 km
     val km = (median(active.map { week -> sevenDays(riding, now, week).sumOf { it.km ?: 0.0 } }) * 1.1 / 10).roundToInt() * 10
-    // Long enough for 8 of 10 usual breaks, in steps of 12 hours
-    val breaks = recent.zipWithNext { a, b -> activeTime(a.end, b.start, pauses).toMinutes() / 60.0 }.sorted()
-    val usual = breaks[ceil(breaks.size * .8).toInt() - 1]
+    // Long enough for 8 of 10 usual breaks, in steps of 12 hours. A break that no window can cover is a holiday,
+    // unless there are only such breaks. Those shorter than the rest (the way home) need no window.
+    val all = recent.zipWithNext { a, b -> activeTime(a.end, b.start, pauses).toMinutes() / 60.0 }
+    val breaks = all.filter { it <= Rules.REST_HOURS + Goals.WINDOW.last }.ifEmpty { all }
+        .filter { it > Rules.REST_HOURS }.sorted()
+    val usual = if (breaks.isEmpty()) 0.0 else breaks[ceil(breaks.size * .8).toInt() - 1]
     val window = ceil((usual - Rules.REST_HOURS) / 12).toInt() * 12
     return Goals(
         km.coerceIn(Goals.KM),

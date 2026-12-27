@@ -85,7 +85,7 @@ private fun withRecordings(others: List<Ride>, recordings: List<Recording>): Lis
         val same = sameAs[own].orEmpty()
         // Values for the whole ride do not fit if it was recorded in several parts
         val whole = same.takeIf { rides -> rides.none { ride -> recordings.count { overlaps(it, ride) } > 1 } }.orEmpty()
-        val moving = own.movingMillis / 60_000
+        val moving = roundedMinutes(own.movingMillis)
         Ride(
             start = own.start,
             minutes = moving,
@@ -112,4 +112,7 @@ private fun overlaps(own: Recording, other: Ride): Boolean {
 }
 
 private val StravaRide.km get() = meters / 1000
-private val StravaRide.movingMinutes get() = movingSeconds?.div(60)
+private val StravaRide.movingMinutes get() = movingSeconds?.let { roundedMinutes(it * 1000L) }
+
+/** Ride time to the nearest minute, so many short rides do not lose up to a minute each. */
+fun roundedMinutes(millis: Long): Long = (millis + 30_000) / 60_000

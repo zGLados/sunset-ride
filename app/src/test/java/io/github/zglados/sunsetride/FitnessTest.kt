@@ -68,6 +68,21 @@ class FitnessTest {
     }
 
     @Test
+    fun suggestedWindowForCommuters() {
+        // Monday to Friday at 8:00 and 17:00, for 6 weeks
+        val days = (0 until 6L).flatMap { week -> listOf(1L, 2L, 3L, 6L, 7L).map { week * 7 + it } }
+        val commute = days.flatMap { listOf(ride(it * 24 + 4), ride(it * 24 - 5)) }
+        assertEquals("long enough for the weekend", 48, suggestGoals(commute, now)!!.windowHours)
+        // Every day: no break is longer than the rest, so the shortest window is enough
+        val daily = (1..42L).map { ride(it * 24) }
+        assertEquals(Goals.WINDOW.first, suggestGoals(daily, now)!!.windowHours)
+        // One holiday of 2 weeks is no usual break
+        assertEquals(Goals.WINDOW.first, suggestGoals(daily.filterIndexed { i, _ -> i !in 14..27 }, now)!!.windowHours)
+        // Only very long breaks: the longest window
+        assertEquals(Goals.WINDOW.last, suggestGoals((0..5L).map { ride(it * 240 + 2) }, now)!!.windowHours)
+    }
+
+    @Test
     fun savedProgressGivesTheSameResultLater() {
         val rides = List(10) { ride(it * 50L + 2) }
         val saved = progress(rides, now)

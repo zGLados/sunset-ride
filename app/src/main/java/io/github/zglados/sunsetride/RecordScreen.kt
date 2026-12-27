@@ -77,7 +77,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
             item {
                 Card("Recording interrupted", Warn) {
                     Line("Started", date(interrupted.start))
-                    Line("Saved so far", "${number(interrupted.km, 1, "km")}, ${duration(interrupted.movingMillis / 60_000)}")
+                    Line("Saved so far", "${number(interrupted.km, 1, "km")}, ${duration(roundedMinutes(interrupted.movingMillis))}")
                     Action("Go on", main = true, onClick = start)
                     Action("Finish with what is saved") {
                         scope.launch {
@@ -178,7 +178,7 @@ private fun Saved(ride: Recording, onDelete: () -> Unit) {
     var sure by remember { mutableStateOf(false) }
     Card(date(ride.start), Ink) {
         val climb = if (ride.climbMeters >= 1) ", ${number(ride.climbMeters, 0, "m up")}" else ""
-        Text("${number(ride.km, 1, "km")}, ${duration(ride.movingMillis / 60_000)}$climb", color = Ink)
+        Text("${number(ride.km, 1, "km")}, ${duration(roundedMinutes(ride.movingMillis))}$climb", color = Ink)
         Action(if (sure) "Tap again to delete" else "Delete") { if (sure) onDelete() else sure = true }
     }
 }
