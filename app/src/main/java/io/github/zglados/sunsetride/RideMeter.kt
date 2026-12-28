@@ -84,10 +84,11 @@ class RideMeter {
             meters += way
             movingMillis += millis
             speed = point.speed?.toDouble() ?: average
+            climb(point, millis)
         } else {
+            // GPS heights drift while standing, most of all next to buildings.
             speed = 0.0
         }
-        climb(point, millis)
         last = point
         return true
     }
@@ -128,8 +129,8 @@ class RideMeter {
         const val MAX_SPEED = 30.0 // 108 km/h
         const val MAX_JUMPS = 5
         const val CLEAR_MOVE = 10.0
-        const val CLEAR_CLIMB = 5.0
-        const val SMOOTH_MILLIS = 15_000.0
+        const val CLEAR_CLIMB = 3.0
+        const val SMOOTH_MILLIS = 30_000.0
         const val SHORT_GAP = 10_000L
         const val MAX_GAP = 30 * 60_000L
 

@@ -59,6 +59,17 @@ class RecordingTest {
     }
 
     @Test
+    fun heightDriftWhileStandingIsNoClimb() {
+        val t = Track().apply {
+            ride(300, 5.0)
+            ride(120, 0.0, climb = 15.0)
+            ride(120, 0.0, climb = -15.0)
+            ride(300, 5.0)
+        }
+        assertEquals(0.0, t.meter.climbMeters, 0.1)
+    }
+
+    @Test
     fun badPositionsAreIgnored() {
         val t = Track().apply { ride(100, 5.0) }
         val before = t.meter.meters
