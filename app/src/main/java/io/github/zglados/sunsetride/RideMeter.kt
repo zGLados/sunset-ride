@@ -37,7 +37,11 @@ class RideMeter {
     private var last: GpsPoint? = null
     private var jumps = 0
     private var smoothAltitude: Double? = null
-    private var climbFrom = 0.0
+    private var segmentStart = 0L
+
+    /** While climbing the highest point so far, otherwise the lowest one. */
+    private var turn = 0.0
+    private var climbing = false
 
     /** For a pause: the way to the next position does not count. */
     fun newSegment(number: Int = segment + 1) {
@@ -101,25 +105,40 @@ class RideMeter {
     private fun start(point: GpsPoint) {
         last = point
         speed = 0.0
-        climb(point, 0)
+        segmentStart = point.time
+        smoothAltitude = null
     }
 
-    /** GPS heights are noisy: smooth them and only count clear changes. */
+    /**
+     * GPS heights are noisy: smooth them and only count clear climbs, from the lowest to the highest point.
+     * The first heights of a segment can be 200 m wrong and are left out.
+     */
     private fun climb(point: GpsPoint, millis: Long) {
         val altitude = point.altitude ?: return
+        if (point.time - segmentStart < SETTLE_MILLIS) return
         val before = smoothAltitude
         if (before == null) {
             smoothAltitude = altitude
-            climbFrom = altitude
+            turn = altitude
+            climbing = false
             return
         }
         val smooth = before + (altitude - before) * (1 - exp(-millis / SMOOTH_MILLIS))
         smoothAltitude = smooth
-        if (smooth - climbFrom >= CLEAR_CLIMB) {
-            climbMeters += smooth - climbFrom
-            climbFrom = smooth
-        } else if (climbFrom - smooth >= CLEAR_CLIMB) {
-            climbFrom = smooth
+        if (climbing) {
+            if (smooth > turn) {
+                climbMeters += smooth - turn
+                turn = smooth
+            } else if (turn - smooth >= CLEAR_CLIMB) {
+                climbing = false
+                turn = smooth
+            }
+        } else if (smooth < turn) {
+            turn = smooth
+        } else if (smooth - turn >= CLEAR_CLIMB) {
+            climbing = true
+            climbMeters += smooth - turn
+            turn = smooth
         }
     }
 
@@ -129,7 +148,8 @@ class RideMeter {
         const val MAX_SPEED = 30.0 // 108 km/h
         const val MAX_JUMPS = 5
         const val CLEAR_MOVE = 10.0
-        const val CLEAR_CLIMB = 3.0
+        const val CLEAR_CLIMB = 4.0
+        const val SETTLE_MILLIS = 60_000L
         const val SMOOTH_MILLIS = 30_000.0
         const val SHORT_GAP = 10_000L
         const val MAX_GAP = 30 * 60_000L

@@ -52,7 +52,7 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 - **Consistency:** weeks in a row with enough rides, at least 2 by default.
 - **Automatic goals** change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides).
 - **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
-- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing are ignored.
+- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing and in the first minute are ignored, and a climb counts from 4 m. Strava uses its own height map instead, so its numbers differ.
 - **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
 - **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no upload to Strava.
 

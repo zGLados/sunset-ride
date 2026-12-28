@@ -70,6 +70,40 @@ class RecordingTest {
     }
 
     @Test
+    fun wrongHeightsAtTheStartHideNoClimb() {
+        val t = Track().apply {
+            height = 300.0
+            ride(40, 5.0, climb = -200.0)
+            ride(60, 5.0)
+            ride(300, 5.0, climb = 20.0)
+            ride(120, 5.0)
+        }
+        assertEquals(20.0, t.meter.climbMeters, 1.0)
+        // The same after a pause, and the new height is no climb
+        t.meter.newSegment()
+        t.height = 400.0
+        t.ride(40, 5.0, climb = -200.0)
+        t.ride(300, 5.0)
+        assertEquals(20.0, t.meter.climbMeters, 1.0)
+    }
+
+    @Test
+    fun climbCountsFromTheLowestToTheHighestPoint() {
+        val t = Track().apply {
+            ride(120, 5.0)
+            repeat(3) {
+                ride(300, 5.0, climb = -10.0)
+                ride(120, 5.0)
+                ride(300, 5.0, climb = 10.0)
+                ride(120, 5.0)
+            }
+        }
+        assertEquals(30.0, t.meter.climbMeters, 1.5)
+        val small = Track().apply { repeat(5) { ride(300, 5.0, climb = 3.0); ride(300, 5.0, climb = -3.0) } }
+        assertEquals("too small to tell from noise", 0.0, small.meter.climbMeters, 0.0)
+    }
+
+    @Test
     fun badPositionsAreIgnored() {
         val t = Track().apply { ride(100, 5.0) }
         val before = t.meter.meters
