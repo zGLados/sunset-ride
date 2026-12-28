@@ -44,7 +44,7 @@ jobs:
           grep -q "$CERT_SHA256" certs.txt
           perms=$("$tools/aapt2" dump permissions "$apk")
           echo "$perms"
-          if echo "$perms" | grep -E 'INTERNET|BACKGROUND_LOCATION|health\.WRITE_'; then exit 1; fi
+          if echo "$perms" | grep -E 'BACKGROUND_LOCATION|health\.WRITE_'; then exit 1; fi
           mkdir out && cp "$apk" out/sunset-ride.apk
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: out/, retention-days: 7 }

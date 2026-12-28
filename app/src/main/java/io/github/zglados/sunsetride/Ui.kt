@@ -76,6 +76,7 @@ object Icons {
     const val SETTINGS = "M4,7h9M17,7h3M13,7a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M4,17h3M11,17h9M7,17a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
     const val BACKUP = "M6,3h9l5,5v11a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2M8,3v5h6v-5M8,21v-7h8v7"
     const val FLAME = "M12,3q1,4 4,7q2.5,3 1.5,6a6,6 0 0,1 -11,0q-1,-3 1.5,-6q1,1.5 2,2q0,-5 2,-9"
+    const val MAP = "M3,6l6,-3l6,3l6,-3v15l-6,3l-6,-3l-6,3zM9,3v15M15,6v15"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }
 
@@ -115,20 +116,22 @@ fun Page(title: String, onBack: () -> Unit, backTo: String = "Fitness", content:
         Modifier.fillMaxSize().background(Background).systemBarsPadding().padding(horizontal = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item {
-            Row(
-                Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onBack)
-                    .heightIn(min = 48.dp).padding(end = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LineIcon(Icons.BACK, Soft, 22.dp)
-                Text(backTo, color = Soft)
-            }
-            Text(title, color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
-        }
+        item { Title(title, onBack, backTo) }
         content()
         item { Text("", Modifier.padding(8.dp)) }
     }
+}
+
+@Composable
+fun Title(title: String, onBack: () -> Unit, backTo: String) = Column {
+    Row(
+        Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onBack).heightIn(min = 48.dp).padding(end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(Icons.BACK, Soft, 22.dp)
+        Text(backTo, color = Soft)
+    }
+    Text(title, color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
 }
 
 @Composable

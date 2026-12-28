@@ -20,7 +20,7 @@
 
 </div>
 
-Sunset Ride is an Android app for cyclists. It reads rides and weight from Health Connect, where Strava and other apps can put them, and records rides itself. The look is inspired by fitness apps on video game phones. **It has no internet permission: your data stays on your phone.**
+Sunset Ride is an Android app for cyclists. It reads rides and weight from Health Connect, where Strava and other apps can put them, and records rides itself. The look is inspired by fitness apps on video game phones. **Your rides and your weight stay on your phone.** The internet is used for maps only, and only if you choose one.
 
 > [!NOTE]
 > This is an early version and the name is a working title. Ride recording is still being tested, so let Strava run as well. A ride that both record counts once.
@@ -31,6 +31,7 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 | --- | --- |
 | 🚴 **Ride Workout** | Ride 15 minutes in a day to complete the workout. After 24 hours of rest a window opens for the next ride. Miss it and your level drops slowly. |
 | ⏺️ **Ride recording** | Speed, distance, ride time without stops and climb with GPS, also with the screen off. |
+| 🗺️ **Map** | Your route while you ride and afterwards: as a line, on a downloaded map that works offline, or on a live map from OpenStreetMap. |
 | 🎯 **Goals that fit you** | Weekly distance, workout window and rides per week follow your last 8 weeks, or you set your own. |
 | 🏆 **Records & badges** | Best rides, best week and longest streak, from all your rides. |
 | ⚖️ **Weight & calories** | 7-day average of your weigh-ins. Missing calories are estimated and marked with "ca.". |
@@ -53,7 +54,7 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 - **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
 - **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing are ignored.
 - **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
-- **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no map and no upload to Strava.
+- **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no upload to Strava.
 
 Levels are game values, not a fitness measurement.
 
@@ -68,6 +69,20 @@ Levels are game values, not a fitness measurement.
 
 Without it, **Settings** shows the installed version and downloads the newest one in your browser. New versions install over the old one and keep your data.
 
+## Maps
+
+<img src="docs/images/maps.png" align="right" width="440" alt="A running recording and a saved ride on the downloaded map">
+
+Choose under **Settings**, **Map** what is below your route:
+
+- **No map** (standard): only the line. The app does not use the internet.
+- **Download:** a federal state of Germany, from 14 MB (Bremen) to 614 MB (Nordrhein-Westfalen), by Wi-Fi unless you allow mobile data. It works without a connection, and nobody sees where you ride.
+- **Live:** loads the parts you look at from openstreetmap.org. The server sees your internet address and which parts you load.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The regions are made by [mapsforge](https://github.com/mapsforge/mapsforge), which also draws them (LGPL-3.0), and come from the mirror of the Esslingen University of Applied Sciences.
+
+<br clear="right">
+
 ## Move to a new phone
 
 <img src="docs/images/settings.png" align="right" width="440" alt="Settings and the backup screen">
@@ -76,7 +91,7 @@ Without it, **Settings** shows the installed version and downloads the newest on
 2. On the new phone: install the app, then **Settings**, **Backup**, **Choose backup file**. You see what is in it before it is loaded. Rides that are already there are not added twice.
 3. Rides from other apps and your weight are in Health Connect, not in this file. Move them [in Health Connect itself](https://support.google.com/android/answer/15323271).
 
-The file holds recorded rides, imported Strava rides, goals, pauses, reminder, badges and profile picture.
+The file holds recorded rides, imported Strava rides, goals, pauses, reminder, badges and profile picture. Downloaded maps are not in it.
 
 > [!WARNING]
 > The backup contains your GPS tracks and shows where you live. Keep it private.
@@ -95,7 +110,8 @@ Only bike rides are imported (date, name, duration, distance, climb, calories). 
 
 ## Privacy
 
-- No internet permission, no account, no ads, no tracking.
+- No account, no ads, no tracking. Rides and weight are never uploaded.
+- The internet is used for maps only, and only after you have chosen a live map or a download. Android still lists the permission.
 - Rides from Health Connect are read fresh and never copied.
 - Only your goals are part of Android's own backup to your Google account, if you use it. Everything else leaves the phone only in files you save or share yourself.
 - **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and a log. GPS tracks are only in it if you switch them on.

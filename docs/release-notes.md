@@ -1,6 +1,5 @@
-- **Backup for a new phone:** under **Settings**, **Backup** you save your rides, goals, pauses, badges and profile picture in one file and load it on another phone. It contains your GPS tracks, so keep it private.
-- **New order:** the record button is always at the bottom of the overview, the settings are behind the symbol next to your picture, and calories have their own chart. Reminder and widget moved to the settings.
-- **Climb of recorded rides** is less sensitive to GPS drift. This applies to new rides.
+- **Map:** see your route while you ride and for every ride recorded here. Under **Settings**, **Map** you choose: only the line, a downloaded map of a German federal state that works offline, or a live map from OpenStreetMap.
+- **New permission:** the app can now use the internet. It does so for maps only, and only after you have chosen one. Rides and weight are never uploaded.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

@@ -20,11 +20,13 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, CALORIES, GOALS, SETTINGS, REMINDER, DATA, BACKUP }
+enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, CALORIES, GOALS, SETTINGS, REMINDER, DATA, BACKUP, MAP, ROUTE }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -45,6 +47,8 @@ class MainActivity : ComponentActivity() {
     internal var screen by mutableStateOf(Screen.HOME)
     private var refresh by mutableIntStateOf(0)
     private var goOn = false
+    private var routeId by mutableStateOf<Long?>(null)
+    private var routeFrom = Screen.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,6 +93,7 @@ class MainActivity : ComponentActivity() {
         val live by RecordingService.live.collectAsState()
         val recording = live != null
         LaunchedEffect(refresh, recording) {
+            withContext(Dispatchers.IO) { Maps(applicationContext).update() } // a map may be ready
             val imported = database.strava().all()
             val recordings = database.recordings().finished()
             val interrupted = if (recording) null else database.recordings().unfinished()
@@ -141,19 +146,24 @@ class MainActivity : ComponentActivity() {
         val home = { screen = Screen.HOME }
         val settings = { screen = Screen.SETTINGS }
         val allow = { ask.launch(health.permissionsToRequest()) }
-        BackHandler(enabled = screen != Screen.HOME, onBack = if (screen in listOf(Screen.REMINDER, Screen.DATA, Screen.BACKUP)) settings else home)
+        BackHandler(enabled = screen != Screen.HOME, onBack = if (screen in listOf(Screen.REMINDER, Screen.DATA, Screen.BACKUP, Screen.MAP)) settings else if (screen == Screen.ROUTE) ({ screen = routeFrom }) else home)
 
         val changePauses = { new: List<Pause> ->
             store.pauses = new
             pauses = new
             now = Instant.now()
         }
+        val showRoute = { id: Long ->
+            routeFrom = screen
+            routeId = id
+            screen = Screen.ROUTE
+        }
         val d = data
         val records = remember(d, goals, pauses) { records(d?.rides.orEmpty(), goals, pauses, ZoneId.systemDefault()) }
         when {
             d == null -> Loading()
             screen == Screen.HOME -> HomeScreen(d, live, goals, pauses, records, records.earned.filter { it.id !in seenBadges }, now, allow) { screen = it }
-            screen == Screen.RECORD -> RecordScreen(live, d.interrupted, d.recordings, { refresh++ }, home)
+            screen == Screen.RECORD -> RecordScreen(live, d.interrupted, d.recordings, showRoute, { refresh++ }, home)
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
             screen == Screen.GOALS -> GoalsScreen(
                 goals, autoGoals, d.rides, pauses, now, { goals = it; autoGoals = false }, { autoGoals = true }, home,
@@ -180,8 +190,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             screen == Screen.DATA -> DataScreen(d, health, allow, { refresh++ }, settings)
+            screen == Screen.MAP -> MapScreen(settings)
+            screen == Screen.ROUTE -> RouteScreen(d.recordings.firstOrNull { it.id == routeId }) { screen = routeFrom }
             screen == Screen.SETTINGS -> SettingsScreen(d, { screen = it }, home)
-            else -> RidesScreen(screen, d.rides, goals, pauses, now, changePauses, home)
+            else -> RidesScreen(screen, d.rides, goals, pauses, now, changePauses, showRoute, home)
         }
     }
 }

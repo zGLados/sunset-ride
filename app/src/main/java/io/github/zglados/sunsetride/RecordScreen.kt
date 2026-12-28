@@ -8,15 +8,19 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +39,7 @@ import kotlinx.coroutines.launch
 
 /** Start, watch and finish a recording. [interrupted] is one that Android stopped. */
 @Composable
-fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recording>, onChange: () -> Unit, onBack: () -> Unit) {
+fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recording>, onRoute: (Long) -> Unit, onChange: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dao = remember { RideDatabase.get(context).recordings() }
@@ -64,6 +68,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
             }
         }
         if (live != null) {
+            item { LiveMap(live) }
             item { Values(live) }
             if (live.gps == Gps.OFF) {
                 item {
@@ -104,8 +109,24 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
         if (live == null && recordings.isNotEmpty()) {
             item { Heading("Recorded here") }
             items(recordings, key = { it.id }) { ride ->
-                Saved(ride) { scope.launch { dao.delete(ride.id); onChange() } }
+                Saved(ride, { onRoute(ride.id) }) { scope.launch { dao.delete(ride.id); onChange() } }
             }
+        }
+    }
+}
+
+/** The way so far with the speed on it. */
+@Composable
+private fun LiveMap(live: Live) {
+    val route by RecordingService.route.collectAsState()
+    Box(Modifier.fillMaxWidth().height(320.dp)) {
+        RideMap(route, follow = true, Modifier.fillMaxSize())
+        Row(
+            Modifier.padding(8.dp).background(CardColor.copy(alpha = .8f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Text(number(live.speed * 3.6, 1, "").trim(), color = Mint, fontSize = 56.sp, fontWeight = FontWeight.SemiBold)
+            Text(" km/h", color = Soft, fontSize = 18.sp, modifier = Modifier.padding(bottom = 11.dp))
         }
     }
 }
@@ -128,11 +149,7 @@ private fun Values(live: Live) {
         else -> "Riding" to Good
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CardColor).padding(16.dp)) {
-        Text(status, color = color, fontWeight = FontWeight.Medium)
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(number(live.speed * 3.6, 1, "").trim(), color = Mint, fontSize = 72.sp, fontWeight = FontWeight.SemiBold)
-            Text(" km/h", color = Soft, fontSize = 20.sp, modifier = Modifier.padding(bottom = 14.dp))
-        }
+        Text(status, color = color, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 6.dp))
         Row {
             Value("Distance", number(ride.km, 2, "km"), Modifier.weight(1f))
             Value("Ride time", clock(ride.movingMillis), Modifier.weight(1f))
@@ -174,11 +191,12 @@ private fun Buttons(paused: Boolean) {
 }
 
 @Composable
-private fun Saved(ride: Recording, onDelete: () -> Unit) {
+private fun Saved(ride: Recording, onRoute: () -> Unit, onDelete: () -> Unit) {
     var sure by remember { mutableStateOf(false) }
     Card(date(ride.start), Ink) {
         val climb = if (ride.climbMeters >= 1) ", ${number(ride.climbMeters, 0, "m up")}" else ""
         Text("${number(ride.km, 1, "km")}, ${duration(roundedMinutes(ride.movingMillis))}$climb", color = Ink)
+        Action("Show route", onClick = onRoute)
         Action(if (sure) "Tap again to delete" else "Delete") { if (sure) onDelete() else sure = true }
     }
 }

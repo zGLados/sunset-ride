@@ -107,6 +107,7 @@ class RecordingServiceTest {
             ride(120, 0f) // a red light
             ride(104, 5f)
             waitFor("Stop and 100 seconds more") { meters in 2000.0..2040.0 }
+            waitFor("The route is drawn") { RecordingService.route.value.size > 40 }
             Thread.sleep(1500)
             shell("screencap -p /sdcard/Download/app-recording.png")
             val before = RecordingService.live.value!!.recording

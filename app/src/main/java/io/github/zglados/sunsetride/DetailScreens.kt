@@ -2,6 +2,7 @@ package io.github.zglados.sunsetride
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.horizontalDrag
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -54,7 +56,7 @@ private val Grid = Color(0xFF383338)
 @Composable
 fun RidesScreen(
     screen: Screen, rides: List<Ride>, goals: Goals, pauses: List<Pause>, now: Instant,
-    onPauses: (List<Pause>) -> Unit, onBack: () -> Unit,
+    onPauses: (List<Pause>) -> Unit, onRoute: (Long) -> Unit, onBack: () -> Unit,
 ) {
     val color = when (screen) {
         Screen.DISTANCE -> Rose
@@ -94,7 +96,7 @@ fun RidesScreen(
         }
         item { Heading("Latest rides") }
         if (rides.isEmpty()) item { Text("No rides yet.", color = Ink, modifier = Modifier.padding(6.dp)) }
-        items(rides.take(50)) { RideRow(it) }
+        items(rides.take(50)) { RideRow(it, onRoute) }
         val past = pauses.filter { it.end != null }.sortedByDescending { it.start }
         if (screen == Screen.RIDES && past.isNotEmpty()) {
             item { Heading("Past pauses") }
@@ -104,7 +106,9 @@ fun RidesScreen(
 }
 
 @Composable
-private fun RideRow(ride: Ride) = Column(Modifier.padding(horizontal = 6.dp)) {
+private fun RideRow(ride: Ride, onRoute: (Long) -> Unit) = Column(
+    (if (ride.recordingId != null) Modifier.clickable(role = Role.Button) { onRoute(ride.recordingId) } else Modifier).padding(horizontal = 6.dp),
+) {
     Row {
         Text(
             ride.name ?: if (ride.indoor) "Indoor ride" else "Ride",
@@ -116,7 +120,7 @@ private fun RideRow(ride: Ride) = Column(Modifier.padding(horizontal = 6.dp)) {
         date(ride.start, "EEE d MMM yyyy"), duration(ride.minutes),
         ride.countedMinutes.toLong().takeIf { it < ride.minutes }?.let { "${duration(it)} count" },
         ride.climbMeters?.let { number(it, 0, "m up") }, ride.kcal?.let { calories(it, ride.kcalEstimated) },
-        "indoor".takeIf { ride.indoor }, "recorded here".takeIf { ride.recordingId != null },
+        "indoor".takeIf { ride.indoor }, "recorded here, tap for the route".takeIf { ride.recordingId != null },
     )
     Text(details.joinToString(), color = Soft, fontSize = 14.sp)
     HorizontalDivider(Modifier.padding(top = 10.dp), color = Grid)

@@ -97,7 +97,11 @@ class RecordingService : Service(), LocationListener {
         starting = true
         work.launch {
             val open = lock.withLock {
-                dao.unfinished()?.also { meter = replay(dao.points(it.id)) }
+                dao.unfinished()?.also {
+                    val points = dao.points(it.id)
+                    meter = replay(points)
+                    track.value = routeOf(points)
+                }
                     ?: if (onlyGoOn) null else Recording(startMillis = System.currentTimeMillis()).let { it.copy(id = dao.add(it)) }
             }
             if (open == null) {
@@ -153,6 +157,7 @@ class RecordingService : Service(), LocationListener {
         lastFix = time
         fixes++
         unsaved += TrackPoint(current.id, meter.segment, point)
+        track.value = track.value.with(RoutePoint(meter.segment, point.lat, point.lon))
         recording = current.with(meter)
         if (unsaved.size >= SAVE_EVERY) save()
     }
@@ -195,6 +200,7 @@ class RecordingService : Service(), LocationListener {
             AppLog.add("Recording ${current.id} finished, kept $kept. ${status(current)}")
             recording = null
             state.value = null
+            track.value = emptyList()
             val text = if (kept) "Ride saved: ${number(current.km, 1, "km")}" else "Not saved: less than 100 m"
             Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -302,6 +308,7 @@ class RecordingService : Service(), LocationListener {
             AppLog.add("Recording service stopped before the end")
             save()
             state.value = null
+            track.value = emptyList()
         }
         super.onDestroy()
     }
@@ -325,6 +332,11 @@ class RecordingService : Service(), LocationListener {
         /** Keeps the writes in order. */
         private val lock = Mutex()
         private val state = MutableStateFlow<Live?>(null)
+
+        private val track = MutableStateFlow<List<RoutePoint>>(emptyList())
+
+        /** The way of the running recording, for the map. */
+        val route: StateFlow<List<RoutePoint>> = track
 
         /** Null when nothing is being recorded. */
         val live: StateFlow<Live?> = state

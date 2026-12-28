@@ -1,6 +1,7 @@
 package io.github.zglados.sunsetride
 
 import android.app.Application
+import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import java.io.File
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -39,6 +40,7 @@ class SunsetRideApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.open(File(filesDir, "log"))
+        AndroidGraphicFactory.createInstance(this) // before the first map view
         AppLog.add("Process started, version ${packageManager.getPackageInfo(packageName, 0).versionName}")
         val before = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

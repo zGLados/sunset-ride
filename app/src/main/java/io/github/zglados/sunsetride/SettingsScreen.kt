@@ -22,6 +22,11 @@ fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = P
         }
     }
     item {
+        Card("Map", Ink, { open(Screen.MAP) }, { IconSpot(Icons.MAP, Ink) }) {
+            Text("Choose or download a map for your route", color = Soft)
+        }
+    }
+    item {
         Card("Import & Health Connect", Ink, { open(Screen.DATA) }, { IconSpot(Icons.IMPORT, Ink) }) {
             Text("Add old rides from Strava, check what Health Connect delivers", color = Soft)
         }
@@ -37,7 +42,7 @@ fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = P
 
 private const val RELEASES = "https://github.com/zGLados/sunset-ride/releases/latest"
 
-/** The app has no internet access, so the browser does the download and the app cannot tell if there is a new version. */
+/** The browser does the download. The app does not ask for new versions: it uses the internet for maps only. */
 @Composable
 private fun UpdateCard() {
     val context = LocalContext.current
