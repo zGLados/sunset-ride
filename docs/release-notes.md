@@ -1,5 +1,5 @@
-- **Map:** see your route while you ride and for every ride recorded here. Under **Settings**, **Map** you choose: only the line, a downloaded map of a German federal state that works offline, or a live map from OpenStreetMap.
-- **New permission:** the app can now use the internet. It does so for maps only, and only after you have chosen one. Rides and weight are never uploaded.
+- **Climb of recorded rides** is closer to the real one: wrong GPS heights in the first minute are left out, and a climb counts from its lowest to its highest point. This applies to new rides. Strava uses its own height map, so its numbers still differ.
+- **Test data** under **Settings** says more: the chosen map, finer battery values and the sensors of your phone. The log still holds no positions.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 
