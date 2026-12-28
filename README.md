@@ -112,8 +112,6 @@ You need JDK 17 and the Android SDK (platform 36).
 
 GitHub Actions runs all of them on every push of code. A `v*` tag publishes the APK; tags with a dash such as `v0.1.0-test.1` become pre-releases.
 
-The first design is still there as a clickable [prototype](prototype/index.html).
-
 ---
 
 <sub>This is an independent fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Strava, and contains none of their assets. Licensed under the [MIT License](LICENSE).</sub>

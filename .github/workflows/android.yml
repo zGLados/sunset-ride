@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
-    paths-ignore: ["**.md", "docs/**", "prototype/**"]
+    paths-ignore: ["**.md", "docs/**"]
 
 concurrency:
   group: android-${{ github.ref }}
