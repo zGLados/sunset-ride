@@ -3,6 +3,8 @@ package io.github.zglados.sunsetride
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -92,6 +94,11 @@ private fun info(context: Context, app: AppData, tracks: Boolean): String = buil
     appendLine("GPS tracks included: $tracks")
     appendLine("Battery saver: ${power.isPowerSaveMode}, app excluded from battery optimization: ${power.isIgnoringBatteryOptimizations(context.packageName)}")
     appendLine("Location allowed: ${RecordingService.allowed(context)}, reminder notifications allowed: ${Reminders.allowed(context)}")
+    val maps = Maps(context)
+    appendLine("Map: $maps, downloaded: ${maps.files().map { "${it.name} ${it.length()} bytes, data of ${Maps.dateOf(it)}" }}")
+    val sensors = context.getSystemService(SensorManager::class.java)
+    appendLine("Barometer: ${sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.name ?: "none"}")
+    appendLine("Sensors: ${sensors.getSensorList(Sensor.TYPE_ALL).map { it.stringType }.distinct().sorted()}")
     appendLine("Health Connect available: ${app.available}, last error: ${app.error}")
     appendLine("Health Connect access: ${app.granted.map { it.substringAfterLast('.') }.sorted()}")
     appendLine("Goals: ${store.goals}, automatic: ${store.autoGoals}")

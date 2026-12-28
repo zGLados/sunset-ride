@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
@@ -241,7 +242,12 @@ class RecordingService : Service(), LocationListener {
 
     private fun status(current: Recording): String {
         val battery = getSystemService(BatteryManager::class.java)
-        return "Battery ${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %, charging ${battery.isCharging}, " +
+        val power = getSystemService(PowerManager::class.java)
+        val temperature = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+        // The charge is much finer than the percentage. Phones that do not know it say 0 or a huge negative number.
+        return "Battery ${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %, " +
+            "${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)} µAh, ${temperature / 10.0} °C, charging ${battery.isCharging}, " +
+            "battery saver ${power.isPowerSaveMode}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
             "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
             "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms"
     }

@@ -133,6 +133,7 @@ private class RouteView(context: Context, files: List<File>?, private val follow
     private val lines = mutableListOf<Polyline>()
     private val rider = FixedPixelCircle(LatLong(0.0, 0.0), 7f, fill(Ink.toArgb()), stroke(CardColor.toArgb(), 3f))
     private var shown: List<RoutePoint>? = null
+    private var loggedVisible = false
 
     init {
         isClickable = !follow
@@ -193,6 +194,11 @@ private class RouteView(context: Context, files: List<File>?, private val follow
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         if (visibility == VISIBLE) online?.onResume() else online?.onPause()
+        val visible = visibility == VISIBLE
+        if (visible != loggedVisible) {
+            loggedVisible = visible
+            AppLog.add("Map ${if (visible) "visible" else "hidden"}: ${Maps(context)}, ${if (follow) "recording" else "saved ride"}")
+        }
     }
 
     private fun stroke(color: Int, width: Float) = factory.createPaint().apply {

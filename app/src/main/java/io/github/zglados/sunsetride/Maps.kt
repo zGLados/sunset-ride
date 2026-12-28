@@ -24,7 +24,13 @@ class Maps(private val context: Context) {
 
     var mode: MapMode
         get() = MapMode.entries.firstOrNull { it.name == saved.getString("mode", null) } ?: MapMode.OFF
-        set(value) = saved.edit { putString("mode", value.name) }
+        set(value) {
+            saved.edit { putString("mode", value.name) }
+            AppLog.add("Map chosen: $this")
+        }
+
+    /** For the log. */
+    override fun toString() = if (mode == MapMode.FILE) "FILE ${files().map { it.nameWithoutExtension }}" else mode.name
 
     fun files(): List<File> = REGIONS.map { File(folder, "${it.id}.map") }.filter { it.exists() }
 
@@ -32,6 +38,7 @@ class Maps(private val context: Context) {
 
     fun delete(region: Region) {
         file(region)?.delete()
+        AppLog.add("Map deleted: ${region.id}")
     }
 
     fun hasSpaceFor(region: Region) = (folder?.usableSpace ?: 0) > region.megabytes * 1_100_000L
