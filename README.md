@@ -12,7 +12,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-B993FF?labelColor=0B090B)](LICENSE)
 
 [![Download the APK](https://img.shields.io/badge/Download-APK-9CF0CE?style=for-the-badge&labelColor=0B090B)](https://github.com/zGLados/sunset-ride/releases/latest/download/sunset-ride.apk)
-[![Add to Obtainium](https://img.shields.io/badge/Add_to-Obtainium-B993FF?style=for-the-badge&labelColor=0B090B)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D)
+
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D"><img src="docs/images/obtainium.png" height="48" alt="Get it on Obtainium"></a>
 
 <img src="docs/images/app.png" alt="Overview with levels and progress rings, a running recording, and the ride history">
 
