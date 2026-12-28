@@ -35,6 +35,12 @@ Your goals are part of Android's backup to your Google account, if you use it. R
 
 Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
 
+## Automatic updates with Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) is a free app that watches the releases here and tells you about new versions. With Obtainium on your phone, open this link there. Name, developer and address are already filled in:
+
+**[Add Sunset Ride to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D)**
+
 ## Import old rides from Strava
 
 Health Connect may not hold rides from before you connected Strava. The app can add them from Strava's account export:
