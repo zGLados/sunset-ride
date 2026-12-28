@@ -5,16 +5,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,9 +48,10 @@ fun HomeScreen(
     val fitness = fitness(data.rides, now, goals, pauses)
     val week = sevenDays(data.rides, now)
     Column(Modifier.fillMaxSize().background(Background)) {
-        Header(fitness.phase)
+        Header(fitness.phase) { open(Screen.SETTINGS) }
         LazyColumn(
-            Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().weight(1f).padding(horizontal = 14.dp),
+            contentPadding = PaddingValues(top = 14.dp), // header and cards have the same color
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (!data.available) item { Note("Health Connect is not available or needs an update on this phone.") }
@@ -62,17 +69,6 @@ fun HomeScreen(
                     Card(if (newBadges.size == 1) "New badge" else "${newBadges.size} new badges", Sand, { open(Screen.RECORDS) }) {
                         Text(if (newBadges.size == 1) newBadges[0].title else "Tap to see what your rides have earned.", color = Ink)
                     }
-                }
-            }
-            item {
-                val (title, text) = when {
-                    live != null -> (if (live.recording.paused) "Recording paused" else "Recording") to
-                        "${number(live.recording.km, 1, "km")}, ${duration(live.recording.movingMillis / 60_000)}"
-                    data.interrupted != null -> "Recording interrupted" to "Tap to go on or finish it."
-                    else -> "Record a ride" to "Speed, distance and ride time with GPS"
-                }
-                Card(title, if (data.interrupted != null && live == null) Warn else Mint, { open(Screen.RECORD) }, { IconSpot(Icons.RECORD, Mint) }) {
-                    Text(text, color = if (live != null) Ink else Soft)
                 }
             }
             item { Heading("Fitness") }
@@ -95,6 +91,12 @@ fun HomeScreen(
                     Text("${records.earned.size} of ${records.badges.size} badges", color = Soft, fontSize = 14.sp)
                 }
             }
+            item {
+                Card("Goals", Ink, { open(Screen.GOALS) }, { IconSpot(Icons.TARGET, Ink) }) {
+                    val rides = if (goals.ridesPerWeek == 1) "1 ride" else "${goals.ridesPerWeek} rides"
+                    Text("${goals.km} km and $rides a week, ${goals.windowHours}-hour window", color = Soft)
+                }
+            }
             item { Heading("Body & Energy") }
             item {
                 val trend = weightTrend(data.weighIns)
@@ -104,21 +106,10 @@ fun HomeScreen(
                 }
             }
             item {
-                Card("Calories burned", Ink) {
+                Card("Calories burned", Sand, { open(Screen.CALORIES) }, { IconSpot(Icons.FLAME, Sand) }) {
                     val known = week.filter { it.kcal != null }
                     val sum = calories(known.sumOf { it.kcal ?: 0.0 }, known.any { it.kcalEstimated }, "kcal in 7 days")
                     Text(if (known.isEmpty()) "No data in the last 7 days" else sum, color = Ink)
-                }
-            }
-            item { Heading("Goals & settings") }
-            item {
-                Card("Goals & widget", Ink, { open(Screen.GOALS) }, { IconSpot(Icons.TARGET, Ink) }) {
-                    Text("${goals.km} km a week, ${goals.windowHours}-hour window, reminder", color = Soft)
-                }
-            }
-            item {
-                Card("Settings", Ink, { open(Screen.SETTINGS) }, { IconSpot(Icons.SETTINGS, Ink) }) {
-                    Text("Import, new version, share test data", color = Soft)
                 }
             }
             item {
@@ -128,6 +119,30 @@ fun HomeScreen(
                 )
             }
         }
+        RecordBar(live, data.interrupted != null) { open(Screen.RECORD) }
+    }
+}
+
+/** Always in reach of the thumb. While a recording runs it shows how far it is. */
+@Composable
+private fun RecordBar(live: Live?, interrupted: Boolean, onClick: () -> Unit) {
+    val ride = live?.recording
+    val values = ride?.let { "${number(it.km, 1, "km")}, ${duration(it.movingMillis / 60_000)}" }
+    val (text, color) = when {
+        ride != null && ride.paused -> "Paused, $values" to Sand
+        ride != null -> "Recording, $values" to Mint
+        interrupted -> "Recording interrupted" to Warn
+        else -> "Record a ride" to Mint
+    }
+    Row(
+        Modifier.fillMaxWidth().background(Background).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(28.dp)).background(color).clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp).padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(if (ride != null && ride.paused) Icons.PAUSE else Icons.RECORD, CardColor, 24.dp)
+        Text(text, color = CardColor, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -138,7 +153,7 @@ internal fun IconSpot(icon: String, color: Color) =
     Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) { LineIcon(icon, color, 36.dp) }
 
 @Composable
-private fun Header(phase: Phase) = Row(
+private fun Header(phase: Phase, onSettings: () -> Unit) = Row(
     Modifier.fillMaxWidth().background(CardColor).statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -153,6 +168,11 @@ private fun Header(phase: Phase) = Row(
         Text("Rider", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(text, color = color, fontWeight = FontWeight.Medium)
     }
+    Box(
+        Modifier.padding(end = 8.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSettings)
+            .semantics { contentDescription = "Settings" },
+        contentAlignment = Alignment.Center,
+    ) { LineIcon(Icons.SETTINGS, Soft, 26.dp) }
     Avatar()
 }
 

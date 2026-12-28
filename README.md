@@ -1,45 +1,87 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="96" alt="Sunset Ride app icon">
+
 # Sunset Ride
 
-Android app idea for cyclists: rides and body weight from Health Connect, shown with levels, progress rings and a workout window that runs out if you do not ride. The look is inspired by fitness apps on video game phones. Working title.
+**Your bike rides as a game: levels, progress rings and a workout window that runs out if you do not ride.**
 
-![The app with sample data: overview with levels, ride history and weight trend](docs/images/app.png)
+[![Newest version](https://img.shields.io/github/v/release/zGLados/sunset-ride?label=version&color=9CF0CE&labelColor=0B090B)](https://github.com/zGLados/sunset-ride/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/zGLados/sunset-ride/android.yml?branch=main&label=tests&labelColor=0B090B)](https://github.com/zGLados/sunset-ride/actions/workflows/android.yml)
+![Android 9 or newer](https://img.shields.io/badge/Android-9%2B-F3C98B?labelColor=0B090B)
+[![License: MIT](https://img.shields.io/badge/license-MIT-B993FF?labelColor=0B090B)](LICENSE)
 
-*Screenshots from the Android emulator with sample data.*
+[![Download the APK](https://img.shields.io/badge/Download-APK-9CF0CE?style=for-the-badge&labelColor=0B090B)](https://github.com/zGLados/sunset-ride/releases/latest/download/sunset-ride.apk)
+[![Add to Obtainium](https://img.shields.io/badge/Add_to-Obtainium-B993FF?style=for-the-badge&labelColor=0B090B)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D)
 
-## Status
+<img src="docs/images/app.png" alt="Overview with levels and progress rings, a running recording, and the ride history">
 
-Early version. [Download the newest APK](https://github.com/zGLados/sunset-ride/releases/latest/download/sunset-ride.apk) or look at all [releases](https://github.com/zGLados/sunset-ride/releases). It only reads Health Connect and has no internet permission.
+<sub>Screenshots from the Android emulator with sample data.</sub>
 
-- **Ride Workout:** at least 15 minutes of riding in a day complete the workout, short rides are added up. After 24 hours of rest a 48-hour window opens for the next ride (adjustable). Miss it and your level drops slowly. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h.
-- **Ride recording** (new, still being tested): speed, distance, ride time without stops and climb with GPS, also with the screen off. If Android stops the app, you get a message and a tap goes on. A ride that Strava records too counts once. No map and no upload to Strava.
-- **Weekly Distance** (goal: 80 km in 7 days) and **Consistency** (weeks in a row with at least 2 rides).
-- **Goals & widget:** weekly distance, length of the workout window and rides per week follow your last 8 weeks and change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides), and you can always set your own. The home screen widget shows your level and the time left for the next ride.
-- **Pause:** sick or on holiday? A pause stops the clock, also up to 7 days back, so your level does not drop. Your next ride ends it.
-- **Reminder** (off by default): one notification 6, 12 or 24 hours before the window ends, never during your quiet hours.
-- **Records:** best rides, best week, longest streak and badges, worked out from all your rides, imported ones included.
-- **Profile picture:** tap the picture at the top right to choose your own. A small copy stays on the phone.
-- **Calories:** taken from Health Connect or the Strava import. If an outdoor ride comes without, the app estimates them from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)) and marks them with "ca.", adjusted to your rides that came with calories.
-- **New versions:** **Settings** shows the installed version and opens the download of the newest one in your browser. It installs over the old one and keeps your data. The app itself stays offline, so it cannot tell you that there is a new version.
-- **Test data:** under **Settings** you can share or save a ZIP file that helps to find errors: rides, weight, goals, phone model and a log. GPS tracks are only in it if you switch them on. Nothing is sent by itself.
-- **Weight:** 7-day average from the weigh-ins in Health Connect.
+</div>
 
-![An interrupted recording on the overview and on its own page, and a running recording with a simulated ride](docs/images/recording.png)
+Sunset Ride is an Android app for cyclists. It reads rides and weight from Health Connect, where Strava and other apps can put them, and records rides itself. The look is inspired by fitness apps on video game phones. **It has no internet permission: your data stays on your phone.**
 
-![Goals screen, and the widget while resting and with an open workout window](docs/images/goals-widget.png)
+> [!NOTE]
+> This is an early version and the name is a working title. Ride recording is still being tested, so let Strava run as well. A ride that both record counts once.
 
-![A running pause on the overview and the Ride Workout page, and the records with the next badges](docs/images/pause-records.png)
+## What it does
 
-![Settings with the import, the installed version and the test data to share or save](docs/images/settings.png)
+| | |
+| --- | --- |
+| 🚴 **Ride Workout** | Ride 15 minutes in a day to complete the workout. After 24 hours of rest a window opens for the next ride. Miss it and your level drops slowly. |
+| ⏺️ **Ride recording** | Speed, distance, ride time without stops and climb with GPS, also with the screen off. |
+| 🎯 **Goals that fit you** | Weekly distance, workout window and rides per week follow your last 8 weeks, or you set your own. |
+| 🏆 **Records & badges** | Best rides, best week and longest streak, from all your rides. |
+| ⚖️ **Weight & calories** | 7-day average of your weigh-ins. Missing calories are estimated and marked with "ca.". |
+| ⏰ **Widget & reminder** | Your level and the time left on the home screen, and one notification before the window ends. |
+| 🏖️ **Pause** | Sick or on holiday? Stop the clock, also up to 7 days back, and keep your level. |
+| 📦 **Backup** | One file takes your rides and goals to a new phone. |
 
-Your goals are part of Android's backup to your Google account, if you use it. Rides, recorded tracks, weight, levels, pauses and the reminder settings are not; they stay on the phone.
+<div align="center">
+<img src="docs/images/details.png" alt="Records and badges, goals, and the weight trend">
+<br><br>
+<img src="docs/images/widget.png" width="760" alt="The home screen widget while resting and with an open workout window">
+</div>
 
-Levels are game values, not a fitness measurement. The first design is still there as a clickable [prototype](prototype/index.html).
+<details>
+<summary><b>How the numbers are worked out</b></summary>
 
-## Automatic updates with Obtainium
+- **Workout:** short rides on one day are added up. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h. The window is 48 hours long unless you or the automatic goals change it.
+- **Consistency:** weeks in a row with enough rides, at least 2 by default.
+- **Automatic goals** change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides).
+- **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
+- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing are ignored.
+- **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
+- **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no map and no upload to Strava.
 
-[Obtainium](https://github.com/ImranR98/Obtainium) is a free app that watches the releases here and tells you about new versions. With Obtainium on your phone, open this link there. Name, developer and address are already filled in:
+Levels are game values, not a fitness measurement.
 
-**[Add Sunset Ride to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D)**
+</details>
+
+## Install and update
+
+1. [Download the newest APK](https://github.com/zGLados/sunset-ride/releases/latest/download/sunset-ride.apk) and open it on your phone. You need Android 9 or newer with Health Connect.
+2. Allow access to Health Connect, and connect Strava or your scale there.
+
+**Automatic updates:** [Obtainium](https://github.com/ImranR98/Obtainium) is a free app that watches the releases here and tells you about new versions. With Obtainium on your phone, **[add Sunset Ride to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.zglados.sunsetride%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FzGLados%2Fsunset-ride%22%2C%22author%22%3A%22zGLados%22%2C%22name%22%3A%22Sunset%20Ride%22%2C%22additionalSettings%22%3A%22%7B%5C%22appName%5C%22%3A%5C%22Sunset%20Ride%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22zGLados%5C%22%2C%5C%22about%5C%22%3A%5C%22Bike%20rides%20and%20weight%20from%20Health%20Connect%20with%20levels%2C%20goals%20and%20records%5C%22%7D%22%7D)**. Name, developer and address are already filled in.
+
+Without it, **Settings** shows the installed version and downloads the newest one in your browser. New versions install over the old one and keep your data.
+
+## Move to a new phone
+
+<img src="docs/images/settings.png" align="right" width="440" alt="Settings and the backup screen">
+
+1. On the old phone: **Settings**, **Backup**, **Save backup**. Keep the file where the new phone can reach it, for example in your cloud.
+2. On the new phone: install the app, then **Settings**, **Backup**, **Choose backup file**. You see what is in it before it is loaded. Rides that are already there are not added twice.
+3. Rides from other apps and your weight are in Health Connect, not in this file. Move them [in Health Connect itself](https://support.google.com/android/answer/15323271).
+
+The file holds recorded rides, imported Strava rides, goals, pauses, reminder, badges and profile picture.
+
+> [!WARNING]
+> The backup contains your GPS tracks and shows where you live. Keep it private.
+
+<br clear="right">
 
 ## Import old rides from Strava
 
@@ -51,6 +93,13 @@ Health Connect may not hold rides from before you connected Strava. The app can 
 
 Only bike rides are imported (date, name, duration, distance, climb, calories). GPS tracks are not read. A ride that is also in Health Connect counts once, and importing again does not create duplicates. Everything stays on the phone. English and German exports are supported so far.
 
+## Privacy
+
+- No internet permission, no account, no ads, no tracking.
+- Rides from Health Connect are read fresh and never copied.
+- Only your goals are part of Android's own backup to your Google account, if you use it. Everything else leaves the phone only in files you save or share yourself.
+- **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and a log. GPS tracks are only in it if you switch them on.
+
 ## Build
 
 You need JDK 17 and the Android SDK (platform 36).
@@ -61,15 +110,10 @@ You need JDK 17 and the Android SDK (platform 36).
 ./gradlew :app:connectedDebugAndroidTest   # test on an emulator, writes sample data to Health Connect
 ```
 
-GitHub Actions runs all of them on every push of code. A `v*` tag publishes the APK as a pre-release.
+GitHub Actions runs all of them on every push of code. A `v*` tag publishes the APK; tags with a dash such as `v0.1.0-test.1` become pre-releases.
 
-## Plan
+The first design is still there as a clickable [prototype](prototype/index.html).
 
-- Now: read rides (recorded with Strava, for example) and weight from Health Connect.
-- Later: record rides in the app itself.
+---
 
-This is an independent fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Strava, and contains none of their assets.
-
-## License
-
-[MIT](LICENSE)
+<sub>This is an independent fan project. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or Strava, and contains none of their assets. Licensed under the [MIT License](LICENSE).</sub>

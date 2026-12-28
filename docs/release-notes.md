@@ -1,4 +1,6 @@
-- **Automatic goals for commuters:** "rides per week" now follows the days on which you usually ride. Two rides a day no longer lead to a goal that a normal week misses.
+- **Backup for a new phone:** under **Settings**, **Backup** you save your rides, goals, pauses, badges and profile picture in one file and load it on another phone. It contains your GPS tracks, so keep it private.
+- **New order:** the record button is always at the bottom of the overview, the settings are behind the symbol next to your picture, and calories have their own chart. Reminder and widget moved to the settings.
+- **Climb of recorded rides** is less sensitive to GPS drift. This applies to new rides.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

@@ -24,7 +24,7 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, GOALS, SETTINGS, DATA }
+enum class Screen { HOME, RECORD, RIDES, DISTANCE, CONSISTENCY, WEIGHT, RECORDS, CALORIES, GOALS, SETTINGS, REMINDER, DATA, BACKUP }
 
 /** Everything the screens show, read once per refresh. */
 data class AppData(
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
         val home = { screen = Screen.HOME }
         val settings = { screen = Screen.SETTINGS }
         val allow = { ask.launch(health.permissionsToRequest()) }
-        BackHandler(enabled = screen != Screen.HOME, onBack = if (screen == Screen.DATA) settings else home)
+        BackHandler(enabled = screen != Screen.HOME, onBack = if (screen in listOf(Screen.REMINDER, Screen.DATA, Screen.BACKUP)) settings else home)
 
         val changePauses = { new: List<Pause> ->
             store.pauses = new
@@ -156,9 +156,22 @@ class MainActivity : ComponentActivity() {
             screen == Screen.RECORD -> RecordScreen(live, d.interrupted, d.recordings, { refresh++ }, home)
             screen == Screen.WEIGHT -> WeightScreen(d.weighIns, now, home)
             screen == Screen.GOALS -> GoalsScreen(
-                goals, autoGoals, d.rides, pauses, reminder, now, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted,
-                allow, { goals = it; autoGoals = false }, { autoGoals = true }, { store.reminder = it; reminder = it }, home,
+                goals, autoGoals, d.rides, pauses, now, { goals = it; autoGoals = false }, { autoGoals = true }, home,
             )
+            screen == Screen.REMINDER -> ReminderScreen(
+                reminder, HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in d.granted, allow,
+                { store.reminder = it; reminder = it }, settings,
+            )
+            screen == Screen.BACKUP -> BackupScreen(d, live != null, { store.backup }, { loaded ->
+                // The saved values and those on the screen change together, or the old ones would be saved again
+                store.backup = loaded.addedTo(store.backup)
+                goals = store.goals
+                autoGoals = store.autoGoals
+                pauses = store.pauses
+                reminder = store.reminder
+                seenBadges = store.seenBadges
+                refresh++
+            }, settings)
             screen == Screen.RECORDS -> {
                 RecordsScreen(records, home)
                 LaunchedEffect(records) {

@@ -40,12 +40,10 @@ import java.util.Locale
 
 @Composable
 fun GoalsScreen(
-    goals: Goals, auto: Boolean, rides: List<Ride>, pauses: List<Pause>, reminder: Reminder, now: Instant, background: Boolean,
-    onAllow: () -> Unit, onChange: (Goals) -> Unit, onAuto: () -> Unit, onReminder: (Reminder) -> Unit, onBack: () -> Unit,
+    goals: Goals, auto: Boolean, rides: List<Ride>, pauses: List<Pause>, now: Instant,
+    onChange: (Goals) -> Unit, onAuto: () -> Unit, onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val widgets = remember { AppWidgetManager.getInstance(context) }
-    Page("Goals & widget", onBack) {
+    Page("Goals", onBack) {
         item { AutomaticCard(goals, auto, rides, pauses, now, onAuto) }
         item {
             Card("Weekly Distance", Rose) {
@@ -68,11 +66,17 @@ fun GoalsScreen(
             }
         }
         if (goals != Goals()) item { Action("Back to the standard goals") { onChange(Goals()) } }
-        item { Heading("Reminder") }
+    }
+}
+
+@Composable
+fun ReminderScreen(reminder: Reminder, background: Boolean, onAllow: () -> Unit, onReminder: (Reminder) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val widgets = remember { AppWidgetManager.getInstance(context) }
+    Page("Reminder & widget", onBack, "Settings") {
         item { ReminderCard(reminder, background, onAllow, onReminder) }
-        item { Heading("Home screen widget") }
         item {
-            Card("Workout window widget", Ink) {
+            Card("Home screen widget", Ink) {
                 Text("Shows your level and the time left.", color = Soft)
                 if (widgets.isRequestPinAppWidgetSupported) {
                     Action("Add to home screen", main = true) {
@@ -114,7 +118,7 @@ private fun ReminderCard(reminder: Reminder, background: Boolean, onAllow: () ->
         refused = !granted
         if (granted) onChange(reminder.copy(on = true))
     }
-    Card("Before the window ends", Mint) {
+    Card("Reminder before the window ends", Mint) {
         Text("One notification for each workout window. It can come a little late, because Android saves battery.", color = Soft)
         if (reminder.on) {
             Choice(Reminder.LEADS.map { it to "$it hours" }, reminder.leadHours) { onChange(reminder.copy(leadHours = it)) }

@@ -50,7 +50,7 @@ import kotlin.math.floor
 
 private val Grid = Color(0xFF383338)
 
-/** History behind the three fitness cards. They differ in rule, colour and first metric. */
+/** History behind the fitness cards and the calories. They differ in rule, colour and first metric. */
 @Composable
 fun RidesScreen(
     screen: Screen, rides: List<Ride>, goals: Goals, pauses: List<Pause>, now: Instant,
@@ -59,17 +59,27 @@ fun RidesScreen(
     val color = when (screen) {
         Screen.DISTANCE -> Rose
         Screen.CONSISTENCY -> Violet
+        Screen.CALORIES -> Sand
         else -> Mint
     }
     val (title, rule) = when (screen) {
         Screen.DISTANCE -> "Weekly Distance" to "Goal: ${goals.km} km in 7 days."
         Screen.CONSISTENCY -> "Consistency" to "A week counts with at least ${if (goals.ridesPerWeek == 1) "1 ride" else "${goals.ridesPerWeek} rides"}."
+        Screen.CALORIES -> "Calories burned" to "From Health Connect or the Strava import."
         else -> "Ride Workout" to "At least ${Rules.MIN_MINUTES} minutes of riding in a day complete the workout. After " +
             "${Rules.REST_HOURS} hours of rest a ${goals.windowHours}-hour window opens for the next ride. Stops do not count: without a " +
             "known riding time it is at most what the distance takes at ${Rules.SLOWEST_KMH.toInt()} km/h."
     }
     var monthly by remember { mutableStateOf(false) }
-    var metric by remember(screen) { mutableStateOf(if (screen == Screen.RIDES) Metric.TIME else Metric.DISTANCE) }
+    var metric by remember(screen) {
+        mutableStateOf(
+            when (screen) {
+                Screen.RIDES -> Metric.TIME
+                Screen.CALORIES -> Metric.CALORIES
+                else -> Metric.DISTANCE
+            },
+        )
+    }
     Page(title, onBack) {
         item { Text(rule, color = Soft, modifier = Modifier.padding(horizontal = 6.dp)) }
         if (screen == Screen.RIDES && rides.isNotEmpty()) item { PauseCard(pauses, rides, now, onPauses) }

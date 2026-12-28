@@ -17,8 +17,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = Page("Settings", onBack) {
     item {
+        Card("Reminder & widget", Ink, { open(Screen.REMINDER) }, { IconSpot(Icons.BELL, Ink) }) {
+            Text("Notification before the window ends, home screen widget", color = Soft)
+        }
+    }
+    item {
         Card("Import & Health Connect", Ink, { open(Screen.DATA) }, { IconSpot(Icons.IMPORT, Ink) }) {
             Text("Add old rides from Strava, check what Health Connect delivers", color = Soft)
+        }
+    }
+    item {
+        Card("Backup", Ink, { open(Screen.BACKUP) }, { IconSpot(Icons.BACKUP, Ink) }) {
+            Text("Take your rides and goals to a new phone", color = Soft)
         }
     }
     item { UpdateCard() }
@@ -81,7 +91,7 @@ private fun TestDataCard(app: AppData) {
             "Saved."
         }
     }
-    Card("Test data", Mint) {
+    Card("Test data", Ink) {
         Text(
             "A ZIP file that helps to find errors: rides, weight, goals, phone model and a log of what the app did. " +
                 "Nothing is sent by itself, you choose who gets it.",
@@ -89,7 +99,7 @@ private fun TestDataCard(app: AppData) {
         )
         Choice(listOf(false to "No GPS tracks", true to "With GPS tracks"), tracks) { tracks = it }
         if (tracks) Text("The tracks show where you live. Only share them with people you trust.", color = Warn)
-        Action(if (busy) "Collecting…" else "Share test data", main = true, enabled = !busy) {
+        Action(if (busy) "Collecting…" else "Share test data", enabled = !busy) {
             work { context.startActivity(shareTestData(context, app, tracks)); null }
         }
         Action("Save on this phone", enabled = !busy) { save.launch(testDataName()) }

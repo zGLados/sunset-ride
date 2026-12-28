@@ -74,6 +74,8 @@ object Icons {
     const val BELL = "M6,17v-6a6,6 0 0,1 12,0v6l2,1h-16l2,-1M10,21h4M12,3v2"
     const val RECORD = "M3,12a9,9 0 1,0 18,0a9,9 0 1,0 -18,0M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0"
     const val SETTINGS = "M4,7h9M17,7h3M13,7a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M4,17h3M11,17h9M7,17a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
+    const val BACKUP = "M6,3h9l5,5v11a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2M8,3v5h6v-5M8,21v-7h8v7"
+    const val FLAME = "M12,3q1,4 4,7q2.5,3 1.5,6a6,6 0 0,1 -11,0q-1,-3 1.5,-6q1,1.5 2,2q0,-5 2,-9"
     const val IMPORT = "M12,3v11M8,10l4,4l4,-4M4,16v4h16v-4"
 }
 

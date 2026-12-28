@@ -45,7 +45,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.math.ceil
 
-/** The user's own picture: a small copy inside the app, never backed up. The original is not touched. */
+/** The user's own picture: a small copy inside the app, only copied into the user's own backup file. The original is not touched. */
 object ProfilePicture {
     private const val SIZE = 384
 
@@ -72,6 +72,14 @@ object ProfilePicture {
         val written = new.outputStream().use { square.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         if (!written || !new.renameTo(file(context))) throw IOException("The picture could not be saved")
         square
+    }
+
+    suspend fun bytes(context: Context): ByteArray? = withContext(Dispatchers.IO) { file(context).takeIf { it.exists() }?.readBytes() }
+
+    /** From a backup. A picture chosen on this phone stays, something that is no picture is ignored. */
+    suspend fun restore(context: Context, picture: ByteArray): Unit = withContext(Dispatchers.IO) {
+        val known = file(context).exists() || BitmapFactory.decodeByteArray(picture, 0, picture.size) == null
+        if (!known) file(context).writeBytes(picture)
     }
 
     suspend fun remove(context: Context): Unit = withContext(Dispatchers.IO) { file(context).delete() }

@@ -72,6 +72,16 @@ class Store(context: Context) {
         get() = widget.getStringSet("seenBadges", emptySet())!!.toSet()
         set(value) = widget.edit { putStringSet("seenBadges", value) }
 
+    var backup: BackupSettings
+        get() = BackupSettings(goals, autoGoals, pauses, reminder, seenBadges)
+        set(value) {
+            goals = value.goals
+            autoGoals = value.autoGoals
+            pauses = value.pauses
+            reminder = value.reminder
+            seenBadges = value.seenBadges
+        }
+
     init {
         // Up to v0.0.1-test.4 the progress was in the goals file.
         if (saved.contains("lastEnd")) {
