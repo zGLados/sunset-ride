@@ -62,6 +62,16 @@ class Store(context: Context) {
             putInt("quietTo", value.quietTo)
         }
 
+    /** Speed and distance in the notification of a running recording. */
+    var liveNotification: Boolean
+        get() = widget.getBoolean("liveNotification", true)
+        set(value) = widget.edit { putBoolean("liveNotification", value) }
+
+    /** The running recording without unlocking the phone. Off by default: the map shows where the user is. */
+    var overLockScreen: Boolean
+        get() = widget.getBoolean("overLockScreen", false)
+        set(value) = widget.edit { putBoolean("overLockScreen", value) }
+
     /** End of the ride whose window already got its reminder. */
     var remindedAfter: Instant?
         get() = widget.getLong("remindedAfter", 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)

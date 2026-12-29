@@ -1,5 +1,9 @@
 package io.github.zglados.sunsetride
 
+import android.app.NotificationManager
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
@@ -21,6 +25,8 @@ fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = P
             Text("Notification before the window ends, home screen widget", color = Soft)
         }
     }
+    item { LiveNotificationCard() }
+    item { LockScreenCard() }
     item {
         Card("Map", Ink, { open(Screen.MAP) }, { IconSpot(Icons.MAP, Ink) }) {
             Text("Choose or download a map for your route", color = Soft)
@@ -38,6 +44,48 @@ fun SettingsScreen(app: AppData, open: (Screen) -> Unit, onBack: () -> Unit) = P
     }
     item { UpdateCard() }
     item { TestDataCard(app) }
+}
+
+@Composable
+private fun LiveNotificationCard() {
+    val context = LocalContext.current
+    val store = remember { Store(context) }
+    var on by remember { mutableStateOf(store.liveNotification) }
+    Card("Ride data in the notification", Ink) {
+        Text(
+            "Speed, distance and ride time while you record, also on the lock screen without unlocking. " +
+                "With Android 16 or newer some phones show them on the always-on display too.",
+            color = Soft,
+        )
+        Choice(listOf(true to "On", false to "Off"), on) {
+            store.liveNotification = it
+            on = it
+        }
+        // Not remembered: the user may come back from Android's settings
+        if (on && Build.VERSION.SDK_INT >= 36 && !context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()) {
+            Text("Live updates are turned off for this app.", color = Warn)
+            Action("Open Android's settings") {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LockScreenCard() {
+    val context = LocalContext.current
+    val store = remember { Store(context) }
+    var on by remember { mutableStateOf(store.overLockScreen) }
+    Card("Recording over the lock screen", Ink) {
+        Text("Wake the phone and see speed and map at once. Leave the recording open when you turn the screen off.", color = Soft)
+        Choice(listOf(true to "On", false to "Off"), on) {
+            store.overLockScreen = it
+            on = it
+        }
+        if (on) Text("Anyone holding your phone can see the map and pause or finish the ride. The rest of the app stays locked.", color = Warn)
+    }
 }
 
 private const val RELEASES = "https://github.com/zGLados/sunset-ride/releases/latest"

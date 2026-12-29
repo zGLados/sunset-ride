@@ -1,6 +1,7 @@
 package io.github.zglados.sunsetride
 
 import android.app.ActivityManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor
@@ -94,6 +95,11 @@ private fun info(context: Context, app: AppData, tracks: Boolean): String = buil
     appendLine("GPS tracks included: $tracks")
     appendLine("Battery saver: ${power.isPowerSaveMode}, app excluded from battery optimization: ${power.isIgnoringBatteryOptimizations(context.packageName)}")
     appendLine("Location allowed: ${RecordingService.allowed(context)}, reminder notifications allowed: ${Reminders.allowed(context)}")
+    val notifications = context.getSystemService(NotificationManager::class.java)
+    appendLine(
+        "Over the lock screen: ${store.overLockScreen}, live notification: ${store.liveNotification}, live updates allowed: " +
+            if (Build.VERSION.SDK_INT >= 36) notifications.canPostPromotedNotifications() else "unknown",
+    )
     val maps = Maps(context)
     appendLine("Map: $maps, downloaded: ${maps.files().map { "${it.name} ${it.length()} bytes, data of ${Maps.dateOf(it)}" }}")
     val sensors = context.getSystemService(SensorManager::class.java)

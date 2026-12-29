@@ -31,7 +31,7 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 | | |
 | --- | --- |
 | 🚴 **Ride Workout** | Ride 15 minutes in a day to complete the workout. After 24 hours of rest a window opens for the next ride. Miss it and your level drops slowly. |
-| ⏺️ **Ride recording** | Speed, distance, ride time without stops and climb with GPS, also with the screen off. |
+| ⏺️ **Ride recording** | Speed, distance, ride time without stops and climb with GPS, also with the screen off. Big numbers for the handlebar, and the speed in the notification. |
 | 🗺️ **Map** | Your route while you ride and afterwards: as a line, on a downloaded map that works offline, or on a live map from OpenStreetMap. |
 | 🎯 **Goals that fit you** | Weekly distance, workout window and rides per week follow your last 8 weeks, or you set your own. |
 | 🏆 **Records & badges** | Best rides, best week and longest streak, from all your rides. |
@@ -55,6 +55,8 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 - **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
 - **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing and in the first minute are ignored, and a climb counts from 4 m. Strava uses its own height map instead, so its numbers differ.
 - **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
+- **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen without unlocking. With Android 16 or newer it is a live update, which some phones also show on the always-on display. It holds no positions, changes at most every 3 seconds, and can be turned off in the settings. If it is missing on the lock screen, allow silent notifications there in Android's settings.
+- **Recording over the lock screen:** off by default. Turned on, the running recording is there as soon as you wake the phone. The rest of the app stays locked.
 - **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no upload to Strava.
 
 Levels are game values, not a fitness measurement.

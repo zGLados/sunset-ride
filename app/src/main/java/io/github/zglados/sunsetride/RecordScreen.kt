@@ -8,21 +8,28 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,8 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -54,7 +64,11 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
             if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
         if (RecordingService.allowed(context)) RecordingService.start(context) else ask.launch(wanted.toTypedArray())
     }
-    Page(if (live == null) "Record a ride" else "Recording", onBack) {
+    if (live != null) {
+        RunningScreen(live, onBack)
+        return
+    }
+    Page("Record a ride", onBack) {
         if (refused) {
             item {
                 Card("Location needed", Warn) {
@@ -67,18 +81,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
                 }
             }
         }
-        if (live != null) {
-            item { LiveMap(live) }
-            item { Values(live) }
-            if (live.gps == Gps.OFF) {
-                item {
-                    Card("Location is turned off", Warn) {
-                        Action("Turn it on") { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
-                    }
-                }
-            }
-            item { Buttons(live.recording.paused) }
-        } else if (interrupted != null) {
+        if (interrupted != null) {
             item {
                 Card("Recording interrupted", Warn) {
                     Line("Started", date(interrupted.start))
@@ -106,7 +109,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
                 }
             }
         }
-        if (live == null && recordings.isNotEmpty()) {
+        if (recordings.isNotEmpty()) {
             item { Heading("Recorded here") }
             items(recordings, key = { it.id }) { ride ->
                 Saved(ride, { onRoute(ride.id) }) { scope.launch { dao.delete(ride.id); onChange() } }
@@ -115,63 +118,92 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
     }
 }
 
-/** The way so far with the speed on it. */
+/** Made for a quick look at the handlebar: big numbers, the map in the space that is left, and the buttons always in the same place. */
 @Composable
-private fun LiveMap(live: Live) {
+private fun RunningScreen(live: Live, onBack: () -> Unit) = BoxWithConstraints(
+    Modifier.fillMaxSize().background(Background).systemBarsPadding().padding(horizontal = 14.dp).padding(bottom = 10.dp),
+) {
     val route by RecordingService.route.collectAsState()
-    Box(Modifier.fillMaxWidth().height(320.dp)) {
-        RideMap(route, follow = true, Modifier.fillMaxSize())
-        Row(
-            Modifier.padding(8.dp).background(CardColor.copy(alpha = .8f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(number(live.speed * 3.6, 1, "").trim(), color = Mint, fontSize = 56.sp, fontWeight = FontWeight.SemiBold)
-            Text(" km/h", color = Soft, fontSize = 18.sp, modifier = Modifier.padding(bottom = 11.dp))
+    val gap = Arrangement.spacedBy(10.dp)
+    if (maxWidth > maxHeight) {
+        val scale = minOf(maxWidth / 2 / 384.dp, maxHeight / 430.dp)
+        Row(horizontalArrangement = gap) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = gap) {
+                Status(live, onBack)
+                Numbers(live, scale)
+                Buttons(live)
+            }
+            RideMap(route, follow = true, Modifier.weight(1f).fillMaxHeight().padding(top = 10.dp))
+        }
+    } else {
+        val scale = minOf(maxWidth / 384.dp, maxHeight / 700.dp)
+        Column(verticalArrangement = gap) {
+            Status(live, onBack)
+            Numbers(live, scale)
+            RideMap(route, follow = true, Modifier.weight(1f).fillMaxWidth())
+            Buttons(live)
         }
     }
 }
 
 @Composable
-private fun Values(live: Live) {
-    val ride = live.recording
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(1000)
-        }
-    }
+private fun Status(live: Live, onBack: () -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     val (status, color) = when {
-        ride.paused -> "Paused" to Soft
+        live.recording.paused -> "Paused" to Soft
         live.gps == Gps.OFF -> "No location" to Warn
         live.gps == Gps.SEARCHING -> "Searching for GPS" to Warn
-        live.speed == 0.0 -> "Standing, ride time stopped" to Soft
+        live.speed == 0.0 -> "Standing, time stopped" to Soft
         else -> "Riding" to Good
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CardColor).padding(16.dp)) {
-        Text(status, color = color, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 6.dp))
-        Row {
-            Value("Distance", number(ride.km, 2, "km"), Modifier.weight(1f))
-            Value("Ride time", clock(ride.movingMillis), Modifier.weight(1f))
+    BackButton("Fitness", onBack)
+    Text(status, color = color, fontSize = 18.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(end = 6.dp))
+}
+
+/** [scale] fits the numbers to the screen. */
+@Composable
+private fun Numbers(live: Live, scale: Float) {
+    val ride = live.recording
+    val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CardColor).padding(horizontal = 16.dp, vertical = 12.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(card) { Big(number(live.speed * 3.6, 1, "").trim(), "km/h", 128 * scale, Mint, FontWeight.SemiBold) }
+        Column(card, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row {
+                Value("Distance", number(ride.km, if (ride.km < 100) 2 else 1, "").trim(), "km", scale, Modifier.weight(1f))
+                Value("Ride time", clock(ride.movingMillis), "", scale, Modifier.weight(1f))
+            }
+            Row {
+                Value("Average", number(averageKmh(ride), 1, "").trim(), "km/h", scale, Modifier.weight(1f))
+                Value("Climb (about)", number(ride.climbMeters, 0, "").trim(), "m", scale, Modifier.weight(1f))
+            }
         }
-        Row(Modifier.padding(top = 12.dp)) {
-            val average = if (ride.movingMillis > 0) ride.meters / (ride.movingMillis / 1000.0) * 3.6 else 0.0
-            Value("Average", number(average, 1, "km/h"), Modifier.weight(1f))
-            Value("Climb (about)", number(ride.climbMeters, 0, "m"), Modifier.weight(1f))
-        }
-        Text("Since ${date(ride.start, "HH:mm")}, ${clock(now - ride.startMillis)} in total", color = Soft, modifier = Modifier.padding(top = 12.dp))
     }
 }
 
 @Composable
-private fun Value(label: String, value: String, modifier: Modifier) = Column(modifier) {
-    Text(label, color = Soft, fontSize = 14.sp)
-    Text(value, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+private fun Value(label: String, value: String, unit: String, scale: Float, modifier: Modifier) = Column(modifier) {
+    Text(label, color = Soft, fontSize = 16.sp)
+    // From 10 hours on there are more digits than space
+    Big(value, unit, (if (value.length > 7) 40 else 48) * scale, Ink, FontWeight.Medium)
+}
+
+/** [size] in dp: already as big as the space allows, so a larger system font must not push it off the screen. */
+@Composable
+private fun Big(value: String, unit: String, size: Float, color: Color, weight: FontWeight) = Row {
+    val density = LocalDensity.current
+    fun sp(dp: Float) = with(density) { dp.dp.toSp() }
+    Text(
+        value, color = color, fontSize = sp(size), lineHeight = sp(size), fontWeight = weight, softWrap = false, maxLines = 1,
+        modifier = Modifier.alignByBaseline(),
+    )
+    if (unit.isNotEmpty()) {
+        Text(" $unit", color = Soft, fontSize = sp(if (size > 80) 24f else 18f), softWrap = false, maxLines = 1, modifier = Modifier.alignByBaseline())
+    }
 }
 
 @Composable
-private fun Buttons(paused: Boolean) {
+private fun Buttons(live: Live) {
     val context = LocalContext.current
+    val paused = live.recording.paused
     var sure by remember { mutableStateOf(false) }
     LaunchedEffect(sure) {
         if (sure) {
@@ -179,16 +211,28 @@ private fun Buttons(paused: Boolean) {
             sure = false
         }
     }
-    Column {
-        Action(if (paused) "Continue" else "Pause", main = paused) {
-            RecordingService.send(context, if (paused) RecordingService.RESUME else RecordingService.PAUSE)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (live.gps == Gps.OFF) {
+            Action("Turn on location", main = true) { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
         }
-        // Two taps, so a wet glove does not end the ride
-        Action(if (sure) "Tap again to finish" else "Finish", main = sure) {
-            if (sure) RecordingService.send(context, RecordingService.FINISH) else sure = true
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BigAction(if (paused) "Continue" else "Pause", main = paused, Modifier.weight(1f)) {
+                RecordingService.send(context, if (paused) RecordingService.RESUME else RecordingService.PAUSE)
+            }
+            // Two taps, so a wet glove does not end the ride
+            BigAction(if (sure) "Tap again" else "Finish", main = sure, Modifier.weight(1f)) {
+                if (sure) RecordingService.send(context, RecordingService.FINISH) else sure = true
+            }
         }
     }
 }
+
+@Composable
+private fun BigAction(label: String, main: Boolean, modifier: Modifier, onClick: () -> Unit) = Button(
+    onClick = onClick,
+    colors = ButtonDefaults.buttonColors(containerColor = if (main) Mint else Panel, contentColor = if (main) CardColor else Ink),
+    modifier = modifier.heightIn(min = 64.dp),
+) { Text(label, fontSize = 20.sp) }
 
 @Composable
 private fun Saved(ride: Recording, onRoute: () -> Unit, onDelete: () -> Unit) {

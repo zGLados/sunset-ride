@@ -54,6 +54,9 @@ class RecordingService : Service(), LocationListener {
     private var finishing = false
     private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private val store by lazy { Store(this) }
+    private var shown: LiveText? = null
+    private var lastShown = 0L
 
     // Only for the log
     private var lastLog = 0L
@@ -222,7 +225,13 @@ class RecordingService : Service(), LocationListener {
         val live = Live(current, meter.speed, gps)
         val before = state.value
         state.value = live
-        if (before == null || shown(before) != shown(live)) {
+        val text = liveText(live, store.liveNotification)
+        val time = SystemClock.elapsedRealtime()
+        // Not every second: each change also wakes the always-on display.
+        val news = before == null || before.gps != gps || before.recording.paused != current.paused
+        if (text != shown && (news || time - lastShown >= SHOW_EVERY)) {
+            shown = text
+            lastShown = time
             getSystemService(NotificationManager::class.java).notify(ID, notification(live))
         }
     }
@@ -247,28 +256,26 @@ class RecordingService : Service(), LocationListener {
         // The charge is much finer than the percentage. Phones that do not know it say 0 or a huge negative number.
         return "Battery ${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %, " +
             "${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)} µAh, ${temperature / 10.0} °C, charging ${battery.isCharging}, " +
-            "battery saver ${power.isPowerSaveMode}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
+            "battery saver ${power.isPowerSaveMode}, live notification ${store.liveNotification}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
             "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
             "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms"
     }
 
-    private fun shown(live: Live): String {
-        val r = live.recording
-        val values = "${number(r.km, 1, "km")}, ${duration(r.movingMillis / 60_000)}"
-        return when {
-            r.paused -> "Paused. $values"
-            live.gps == Gps.OFF -> "Location is turned off. $values"
-            live.gps == Gps.SEARCHING -> "Searching for GPS. $values"
-            else -> values
-        }
-    }
-
     private fun notification(live: Live?): Notification {
         channel()
+        val values = store.liveNotification
+        val text = liveText(live, values)
         val builder = Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_record).setColor(getColor(R.color.mint))
-            .setContentTitle("Recording your ride").setContentText(live?.let(::shown) ?: "Searching for GPS")
+            .setContentTitle(text.title).setContentText(text.text)
             .setContentIntent(openApp(this)).setOngoing(true).setOnlyAlertOnce(true)
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        if (values) {
+            // Speed and distance, no positions: may be read without unlocking the phone
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC)
+            // Android 16: a live update stays on top, and some phones show it on the always-on display
+            builder.addExtras(Bundle().apply { putBoolean(EXTRA_PROMOTED, true) })
+            if (Build.VERSION.SDK_INT >= 36) text.chip?.let(builder::setShortCriticalText)
+        }
         if (live != null) {
             val action = if (live.recording.paused) RESUME else PAUSE
             val pending = PendingIntent.getService(
@@ -326,6 +333,9 @@ class RecordingService : Service(), LocationListener {
         private const val ID = 2
         private const val INTERRUPTED_ID = 3
         private const val SAVE_EVERY = 5
+        private const val SHOW_EVERY = 3000L
+        /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING, which is missing in the SDK of Android 16. */
+        private const val EXTRA_PROMOTED = "android.requestPromotedOngoing"
         const val START = "io.github.zglados.sunsetride.RECORD"
         const val GO_ON = "io.github.zglados.sunsetride.GO_ON"
         const val PAUSE = "io.github.zglados.sunsetride.PAUSE"

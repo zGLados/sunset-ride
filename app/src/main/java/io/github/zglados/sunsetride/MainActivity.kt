@@ -92,6 +92,8 @@ class MainActivity : ComponentActivity() {
 
         val live by RecordingService.live.collectAsState()
         val recording = live != null
+        // Only the running recording. On any other screen, and after the end, the phone is locked as usual.
+        LaunchedEffect(recording, screen) { setShowWhenLocked(recording && screen == Screen.RECORD && store.overLockScreen) }
         LaunchedEffect(refresh, recording) {
             withContext(Dispatchers.IO) { Maps(applicationContext).update() } // a map may be ready
             val imported = database.strava().all()

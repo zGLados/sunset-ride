@@ -1,5 +1,6 @@
-- **Climb of recorded rides** is closer to the real one: wrong GPS heights in the first minute are left out, and a climb counts from its lowest to its highest point. This applies to new rides. Strava uses its own height map, so its numbers still differ.
-- **Test data** under **Settings** says more: the chosen map, finer battery values and the sensors of your phone. The log still holds no positions.
+- **Recording screen** made for a quick look at the handlebar: the speed is more than twice as big, the other numbers twice as big, and Pause and Finish are always at the bottom.
+- **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen. With Android 16 or newer it is a live update, which some phones also show on the always-on display. Turn it off under **Settings** if you do not want it.
+- **Recording over the lock screen:** a new setting shows the running recording as soon as you wake the phone, without unlocking. It is off until you turn it on.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

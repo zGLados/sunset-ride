@@ -123,14 +123,17 @@ fun Page(title: String, onBack: () -> Unit, backTo: String = "Fitness", content:
 }
 
 @Composable
+fun BackButton(backTo: String, onBack: () -> Unit) = Row(
+    Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onBack).heightIn(min = 48.dp).padding(end = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    LineIcon(Icons.BACK, Soft, 22.dp)
+    Text(backTo, color = Soft)
+}
+
+@Composable
 fun Title(title: String, onBack: () -> Unit, backTo: String) = Column {
-    Row(
-        Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onBack).heightIn(min = 48.dp).padding(end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LineIcon(Icons.BACK, Soft, 22.dp)
-        Text(backTo, color = Soft)
-    }
+    BackButton(backTo, onBack)
     Text(title, color = Ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
 }
 
