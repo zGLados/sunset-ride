@@ -1,5 +1,4 @@
-- **The widget follows its size:** make it smaller, down to one tile, or bigger. With more space it adds the distance of the last 7 days, your weeks in a row, the last 8 weeks and a button to the recording screen. Hold the widget on the home screen and pull its edges.
-- **No more cut-off text** in the widget: shorter words, and the text shrinks if your system font is large.
+- **Widget fixed on flat tiles:** on phones like the Nothing Phone 3a a widget three or four tiles wide showed the small version for two tiles. Now it shows your level, and at four tiles also the distance of the last 7 days.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

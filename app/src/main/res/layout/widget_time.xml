@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/level"
         android:layout_width="match_parent"
-        android:layout_height="17dp"
+        android:layout_height="16dp"
         android:autoSizeMaxTextSize="13sp"
         android:autoSizeMinTextSize="9dp"
         android:autoSizeStepGranularity="0.5sp"
@@ -24,7 +24,7 @@
     <TextView
         android:id="@+id/title"
         android:layout_width="match_parent"
-        android:layout_height="23dp"
+        android:layout_height="20dp"
         android:autoSizeMaxTextSize="17sp"
         android:autoSizeMinTextSize="9dp"
         android:autoSizeStepGranularity="0.5sp"
@@ -41,14 +41,14 @@
         android:id="@+id/bar"
         style="@android:style/Widget.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="5dp"
-        android:layout_marginVertical="3dp"
+        android:layout_height="4dp"
+        android:layout_marginVertical="2dp"
         android:progressDrawable="@drawable/widget_bar" />
 
     <TextView
         android:id="@+id/detail"
         android:layout_width="match_parent"
-        android:layout_height="17dp"
+        android:layout_height="16dp"
         android:autoSizeMaxTextSize="13sp"
         android:autoSizeMinTextSize="9dp"
         android:autoSizeStepGranularity="0.5sp"
