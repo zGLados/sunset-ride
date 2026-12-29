@@ -15,7 +15,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.toArgb
@@ -100,8 +99,6 @@ class RideWidget : AppWidgetProvider() {
                 setTextViewText(R.id.detail, if (small) text.shortDetail else text.detail)
                 if (small || size == WidgetSize.SQUARE) return@apply
                 setTextViewText(R.id.level, "Level ${fitness.level}/4")
-                setViewVisibility(R.id.bar, if (fitness.phase == Phase.OPEN) View.VISIBLE else View.GONE)
-                setProgressBar(R.id.bar, 100, (fitness.windowLeft * 100).toInt(), false)
                 if (size == WidgetSize.ROW) return@apply
                 setImageViewBitmap(R.id.distance_ring, ring((state.km / state.goalKm).toFloat(), Rose.toArgb(), Icons.ROAD))
                 setContentDescription(R.id.distance_ring, "$km of ${state.goalKm} km in 7 days")

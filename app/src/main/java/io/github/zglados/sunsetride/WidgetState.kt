@@ -71,7 +71,7 @@ enum class WidgetSize(val layout: Int, val width: Int, val height: Int) {
     ONE(R.layout.widget_one, 40, 40),
     SMALL(R.layout.widget_small, 125, 40),
     ROW(R.layout.ride_widget, 170, 61),
-    WIDE(R.layout.widget_wide, 270, 61),
+    WIDE(R.layout.widget_wide, 245, 61),
     SQUARE(R.layout.widget_square, 110, 135),
     BIG(R.layout.widget_big, 270, 135),
     HUGE(R.layout.widget_huge, 270, 235);

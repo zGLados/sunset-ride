@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sunset Ride</string>
-    <string name="widget_name">Workout window</string>
-    <string name="widget_description">Your level and the time left for the next ride</string>
+    <string name="widget_name">Level &amp; next ride</string>
+    <string name="widget_description">Your level, the time left and your week. Pull the edges to see more or less.</string>
+    <string name="preview_level">Level 3/4</string>
+    <string name="preview_title">Resting</string>
+    <string name="preview_detail">Opens Thu 17:10</string>
+    <string name="preview_distance">39 km</string>
     <string name="widget_distance">in 7 days</string>
     <string name="widget_weeks">in a row</string>
     <string name="widget_record">Record a ride</string>

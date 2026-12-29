@@ -47,7 +47,7 @@ class RideWidgetTest {
         name to widgetState(progress, rides, now, Goals(km = 120), pauses)
     }
     // Four and five tiles across a phone, in dp
-    private val spaces = listOf(74 to 84, 152 to 84, 230 to 84, 308 to 84, 152 to 172, 308 to 172, 308 to 260, 350 to 71, 260 to 71) +
+    private val spaces = listOf(74 to 84, 152 to 84, 230 to 84, 308 to 84, 152 to 172, 308 to 172, 308 to 260, 350 to 71, 257 to 71) +
         WidgetSize.entries.map { it.width to it.height }
 
     /** Waits for the end of the command. */
@@ -99,6 +99,24 @@ class RideWidgetTest {
                 }
             }
         }
+    }
+
+    /** The sample in the launcher's widget list. */
+    @Test
+    fun previewIsFilled() {
+        val context = instrumentation.targetContext
+        val density = context.resources.displayMetrics.density
+        val bitmap = createBitmap((257 * density).toInt(), (71 * density).toInt())
+        instrumentation.runOnMainSync {
+            val view = View.inflate(context, R.layout.widget_preview, null)
+            fun exactly(size: Int) = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
+            view.measure(exactly(bitmap.width), exactly(bitmap.height))
+            view.layout(0, 0, bitmap.width, bitmap.height)
+            assertTrue(inside(view))
+            assertEquals(listOf("Level 3/4", "Resting", "Opens Thu 17:10", "39 km"), texts(view).map { it.text.toString() })
+            view.draw(Canvas(bitmap))
+        }
+        save("widget-preview", bitmap)
     }
 
     @Test
@@ -157,7 +175,7 @@ class RideWidgetTest {
             assertTrue("Weeks", has(308, 172, R.id.weeks) && !has(308, 172, R.id.record))
             assertTrue("Distance", has(308, 84, R.id.distance) && !has(308, 84, R.id.weeks))
             assertTrue("Flat tiles", has(350, 71, R.id.distance))
-            assertTrue("Three flat tiles", has(260, 71, R.id.level) && !has(260, 71, R.id.distance))
+            assertTrue("Three flat tiles", has(257, 71, R.id.distance))
             assertTrue("Level", has(230, 84, R.id.level) && !has(230, 84, R.id.distance))
             assertTrue("Only the ring", has(74, 84, R.id.ring) && !has(74, 84, R.id.title))
         } finally {

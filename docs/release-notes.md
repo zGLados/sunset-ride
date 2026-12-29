@@ -1,4 +1,5 @@
-- **Widget fixed on flat tiles:** on phones like the Nothing Phone 3a a widget three or four tiles wide showed the small version for two tiles. Now it shows your level, and at four tiles also the distance of the last 7 days.
+- **Widget at three tiles:** if there is room, it now also shows the distance of the last 7 days. The time bar is gone from all sizes, the time left is there as text.
+- **Widget list:** the entry has a new name, "Level & next ride", and a real preview instead of an empty card.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

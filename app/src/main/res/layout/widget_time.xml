@@ -37,14 +37,6 @@
         android:textStyle="bold"
         tools:text="1d 8h left" />
 
-    <ProgressBar
-        android:id="@+id/bar"
-        style="@android:style/Widget.ProgressBar.Horizontal"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginVertical="2dp"
-        android:progressDrawable="@drawable/widget_bar" />
-
     <TextView
         android:id="@+id/detail"
         android:layout_width="match_parent"

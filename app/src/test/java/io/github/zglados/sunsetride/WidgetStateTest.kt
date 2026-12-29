@@ -41,7 +41,7 @@ class WidgetStateTest {
         assertEquals(WidgetSize.ROW, size(230, 84))
         assertEquals(WidgetSize.WIDE, size(308, 84))
         assertEquals("Four tiles on a Nothing Phone 3a", WidgetSize.WIDE, size(350, 71))
-        assertEquals("Three tiles there", WidgetSize.ROW, size(260, 71))
+        assertEquals("Three tiles there", WidgetSize.WIDE, size(257, 71))
         assertEquals(WidgetSize.SQUARE, size(152, 172))
         assertEquals(WidgetSize.BIG, size(308, 172))
         assertEquals(WidgetSize.HUGE, size(308, 260))
