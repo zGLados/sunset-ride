@@ -41,6 +41,11 @@ class Store(context: Context) {
             putLong("lastEnd", value.lastEnd?.epochSecond ?: 0)
         }
 
+    /** For the larger sizes of the widget. */
+    var widgetRides: WidgetRides
+        get() = WidgetRides.fromText(widget.getString("rides", "")!!)
+        set(value) = widget.edit { putString("rides", value.toText()) }
+
     var pauses: List<Pause>
         get() = pausesFromText(widget.getString("pauses", "")!!)
         set(value) = widget.edit { putString("pauses", pausesToText(value)) }

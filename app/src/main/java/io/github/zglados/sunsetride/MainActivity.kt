@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
                     return@LaunchedEffect // runs again with the new goals
                 }
                 store.progress = progress(current.rides, Instant.now(), goals, pauses)
+                store.widgetRides = WidgetRides.of(current.rides, Instant.now())
             }
             RideWidget.show(applicationContext)
             Reminders.plan(applicationContext)

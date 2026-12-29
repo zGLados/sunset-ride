@@ -1,7 +1,5 @@
 package io.github.zglados.sunsetride
 
-import android.graphics.Color
-import android.widget.LinearLayout
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
@@ -106,27 +104,8 @@ class StravaImportTest {
                 shot(screen.name.lowercase())
             }
         }
-        // The widget in its five states, drawn like on a home screen
-        val now = Instant.now()
-        ActivityScenario.launch(MainActivity::class.java).use { app ->
-            app.onActivity { activity ->
-                val list = LinearLayout(activity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(40, 300, 40, 40)
-                    setBackgroundColor(Color.DKGRAY)
-                }
-                for (hoursAgo in listOf(null, 5L, 40L, 90L)) {
-                    val progress = Progress(60.0, hoursAgo?.let { now.minus(it, ChronoUnit.HOURS) })
-                    val view = RideWidget.views(activity, progress.at(now, Goals())).apply(activity, list)
-                    list.addView(view, LinearLayout.LayoutParams(800, 260).apply { bottomMargin = 40 })
-                }
-                val paused = Progress(60.0, now.minus(60, ChronoUnit.HOURS)).at(now, Goals(), listOf(Pause(now.minus(9, ChronoUnit.HOURS), null)))
-                list.addView(RideWidget.views(activity, paused).apply(activity, list), LinearLayout.LayoutParams(800, 260))
-                activity.setContentView(list)
-            }
-            shot("widget")
-        }
         // A running pause, and the reminder settings
+        val now = Instant.now()
         val store = Store(context)
         store.pauses = listOf(Pause(now.minus(20, ChronoUnit.MINUTES), null))
         store.reminder = Reminder(on = true)

@@ -1,6 +1,5 @@
-- **Recording screen** made for a quick look at the handlebar: the speed is more than twice as big, the other numbers twice as big, and Pause and Finish are always at the bottom.
-- **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen. With Android 16 or newer it is a live update, which some phones also show on the always-on display. Turn it off under **Settings** if you do not want it.
-- **Recording over the lock screen:** a new setting shows the running recording as soon as you wake the phone, without unlocking. It is off until you turn it on.
+- **The widget follows its size:** make it smaller, down to one tile, or bigger. With more space it adds the distance of the last 7 days, your weeks in a row, the last 8 weeks and a button to the recording screen. Hold the widget on the home screen and pull its edges.
+- **No more cut-off text** in the widget: shorter words, and the text shrinks if your system font is large.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

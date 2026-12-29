@@ -3,6 +3,10 @@
     <string name="app_name">Sunset Ride</string>
     <string name="widget_name">Workout window</string>
     <string name="widget_description">Your level and the time left for the next ride</string>
+    <string name="widget_distance">in 7 days</string>
+    <string name="widget_weeks">in a row</string>
+    <string name="widget_record">Record a ride</string>
+    <string name="widget_chart">Distance of the last 8 weeks</string>
     <string name="reminder_channel">Workout window reminder</string>
     <string name="recording_channel">Ride recording</string>
     <string name="interrupted_channel">Recording interrupted</string>

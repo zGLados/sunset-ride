@@ -116,8 +116,11 @@ fun sevenDays(rides: List<Ride>, now: Instant, weeksAgo: Long = 0): List<Ride> {
 }
 
 /** Weeks with a pause are skipped if they are short of rides: they neither count nor end the row. */
-fun weeksInARow(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Int {
-    val counting = workouts(rides)
+fun weeksInARow(rides: List<Ride>, now: Instant, goals: Goals = Goals(), pauses: List<Pause> = emptyList()): Int =
+    weeksOfWorkouts(workouts(rides), now, goals, pauses)
+
+/** The same for days that are known to count, see [workouts]. */
+fun weeksOfWorkouts(counting: List<Ride>, now: Instant, goals: Goals, pauses: List<Pause>): Int {
     var row = 0
     var week = 0L
     while (true) {

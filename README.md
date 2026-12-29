@@ -36,14 +36,14 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 | 🎯 **Goals that fit you** | Weekly distance, workout window and rides per week follow your last 8 weeks, or you set your own. |
 | 🏆 **Records & badges** | Best rides, best week and longest streak, from all your rides. |
 | ⚖️ **Weight & calories** | 7-day average of your weigh-ins. Missing calories are estimated and marked with "ca.". |
-| ⏰ **Widget & reminder** | Your level and the time left on the home screen, and one notification before the window ends. |
+| ⏰ **Widget & reminder** | Your level and the time left on the home screen, from 1 × 1 to 4 × 3 tiles: the bigger the widget, the more of your week it shows. And one notification before the window ends. |
 | 🏖️ **Pause** | Sick or on holiday? Stop the clock, also up to 7 days back, and keep your level. |
 | 📦 **Backup** | One file takes your rides and goals to a new phone. |
 
 <div align="center">
 <img src="docs/images/details.png" alt="Records and badges, goals, and the weight trend">
 <br><br>
-<img src="docs/images/widget.png" width="760" alt="The home screen widget while resting and with an open workout window">
+<img src="docs/images/widget.png" width="760" alt="The home screen widget in seven sizes, from a ring to rings, week bars and a record button">
 </div>
 
 <details>
