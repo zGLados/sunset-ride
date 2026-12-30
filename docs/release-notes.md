@@ -1,6 +1,5 @@
-- **Walking no longer counts:** below 6 km/h distance, ride time and climb of a recording wait, for example when you forgot to finish the ride. Rides you already saved keep their values.
-- **Notification while recording:** it is now a normal instead of a silent one, so it also shows where silent ones are hidden on the lock screen. It still makes no sound.
-- **Steps in the test data:** off by default, under **Settings**, **Test data**. They will help to tell riding from walking in a later version.
+- **Climb of recorded rides:** when you finish a ride, the climb of its last 30 seconds is taken off, because the GPS height often goes wrong next to buildings. Rides you already saved keep their values.
+- **Height accuracy:** each position now also keeps how exact the phone thinks its height is. It is in the test data and the backup, and helps to improve the climb later. Older backups can still be loaded.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 
