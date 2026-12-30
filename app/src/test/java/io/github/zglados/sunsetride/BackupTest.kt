@@ -26,7 +26,7 @@ class BackupTest {
         Recording(9, 1_700_100_000_000, 1_700_103_000_000, 100, 150.0, 0.0),
     )
     private val tracks = mapOf(
-        7L to List(1203) { TrackPoint(7, it / 600, GpsPoint(1_700_000_000_000 + it * 1000, 25.77 + it * 1e-5, -80.19, 3.79f, 10.0 + it, 5.5f)) },
+        7L to List(1203) { TrackPoint(7, it / 600, GpsPoint(1_700_000_000_000 + it * 1000, 25.77 + it * 1e-5, -80.19, 3.79f, 10.0 + it, 5.5f, 1.5f)) },
         9L to listOf(TrackPoint(9, 0, GpsPoint(1_700_100_000_000, 25.77, -80.19, 5f, null, null))),
     )
     private val picture = byteArrayOf(1, 2, 0, -1)
@@ -68,6 +68,17 @@ class BackupTest {
         assertEquals(recordings, first)
         assertArrayEquals(picture, read.picture)
         assertEquals(tracks.values.flatten(), points)
+    }
+
+    @Test
+    fun backupWithoutHeightAccuracyComesBack() = runBlocking {
+        val points = mutableListOf<TrackPoint>()
+        // Before v0.0.11 the lines of the positions had one value less
+        val old = changed("tracks.csv") { text ->
+            text.trim().lines().joinToString("\n", postfix = "\n") { if (it.count { c -> c == ',' } == 7) it.substringBeforeLast(',') else it }
+        }
+        readBackup(old.inputStream(), {}, { points += it })
+        assertEquals(tracks.values.flatten().map { it.copy(altitudeAccuracy = null) }, points)
     }
 
     @Test

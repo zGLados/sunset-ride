@@ -157,6 +157,7 @@ class RecordingService : Service(), LocationListener {
             if (location.hasAccuracy()) location.accuracy else 0f,
             if (location.hasAltitude()) location.altitude else null,
             if (location.hasSpeed()) location.speed else null,
+            if (location.hasVerticalAccuracy()) location.verticalAccuracyMeters else null,
         )
         if (!meter.add(point)) {
             refused++
@@ -206,8 +207,8 @@ class RecordingService : Service(), LocationListener {
         ticker?.cancel()
         save()
         work.launch {
-            val kept = lock.withLock { dao.finish(current, System.currentTimeMillis()) }
-            AppLog.add("Recording ${current.id} finished, kept $kept. ${status(current)}")
+            val kept = lock.withLock { dao.finish(current.finishedWith(meter), System.currentTimeMillis()) }
+            AppLog.add("Recording ${current.id} finished, kept $kept, climb ${meter.climbWithoutEnd.toInt()} m without the end. ${status(current)}")
             recording = null
             state.value = null
             track.value = emptyList()

@@ -121,6 +121,29 @@ class RecordingTest {
     }
 
     @Test
+    fun finishedRideLeavesOutTheClimbAtTheEnd() {
+        val t = Track().apply {
+            ride(120, 5.0)
+            ride(300, 5.0, climb = 20.0)
+            ride(180, 5.0)
+        }
+        val climb = t.meter.climbMeters
+        assertEquals(20.0, climb, 1.0)
+        assertEquals("flat at the end", climb, t.meter.climbWithoutEnd, 0.1)
+        t.ride(25, 5.0, climb = 25.0) // the GPS height next to a building
+        t.ride(600, 0.0) // finished ten minutes late
+        assertTrue("${t.meter.climbMeters}", t.meter.climbMeters > climb + 5)
+        assertEquals(climb, t.meter.climbWithoutEnd, 0.1)
+        val saved = Recording(1, begin).finishedWith(replay(t.points))
+        assertEquals("the same after an interruption", t.meter.climbWithoutEnd, saved.climbMeters, 0.001)
+        assertEquals(t.meter.meters, saved.meters, 0.001)
+        // Riding on: it was a real climb
+        t.ride(300, 5.0)
+        assertEquals(t.meter.climbMeters, t.meter.climbWithoutEnd, 0.5)
+        assertEquals("only a short way", 0.0, Track().apply { ride(25, 5.0, climb = 30.0) }.meter.climbWithoutEnd, 0.0)
+    }
+
+    @Test
     fun badPositionsAreIgnored() {
         val t = Track().apply { ride(100, 5.0) }
         val before = t.meter.meters

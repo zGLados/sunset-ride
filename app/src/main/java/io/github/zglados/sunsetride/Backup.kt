@@ -65,7 +65,7 @@ suspend fun writeBackup(backup: Backup, out: OutputStream, points: suspend (Reco
                 // The number of positions comes first, so a cut file is noticed
                 write(csvLine(recording.id, track.size).toByteArray())
                 for (part in track.chunked(CHUNK)) {
-                    write(part.joinToString("") { csvLine(it.segment, it.time, it.lat, it.lon, it.accuracy, it.altitude, it.speed) }.toByteArray())
+                    write(part.joinToString("") { csvLine(it.segment, it.time, it.lat, it.lon, it.accuracy, it.altitude, it.speed, it.altitudeAccuracy) }.toByteArray())
                 }
             }
         }
@@ -132,7 +132,10 @@ private suspend fun readTracks(rows: Iterator<List<String>>, recordings: List<Re
         while (left > 0) {
             val part = List(minOf(left, CHUNK)) {
                 val r = rows.next()
-                val gps = GpsPoint(r[1].toLong(), r[2].toDouble(), r[3].toDouble(), r[4].toFloat(), r[5].optional()?.toDouble(), r[6].optional()?.toFloat())
+                val gps = GpsPoint(
+                    r[1].toLong(), r[2].toDouble(), r[3].toDouble(), r[4].toFloat(), r[5].optional()?.toDouble(), r[6].optional()?.toFloat(),
+                    r.getOrNull(7)?.optional()?.toFloat(), // not in backups before v0.0.11
+                )
                 TrackPoint(recording.id, r[0].toInt(), gps)
             }
             onPoints(part)

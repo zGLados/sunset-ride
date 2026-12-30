@@ -7,7 +7,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** One GPS position. [time] in milliseconds, [speed] in metres a second. */
+/** One GPS position. [time] in milliseconds, [speed] in metres a second, [altitudeAccuracy] in metres as the phone estimates it. */
 data class GpsPoint(
     val time: Long,
     val lat: Double,
@@ -15,6 +15,7 @@ data class GpsPoint(
     val accuracy: Float,
     val altitude: Double?,
     val speed: Float?,
+    val altitudeAccuracy: Float? = null,
 )
 
 /** Turns GPS positions into distance, ride time without stops and climb. The same positions always give the same result. */
@@ -42,6 +43,15 @@ class RideMeter {
     /** While climbing the highest point so far, otherwise the lowest one. */
     private var turn = 0.0
     private var climbing = false
+
+    /** Ride time and climb after each climb of the last [END_MILLIS], and the last one before that. */
+    private val climbs = ArrayDeque<Pair<Long, Double>>()
+
+    /**
+     * For a finished ride: without its last 30 seconds of riding. Next to a building the GPS height often goes up, even
+     * if the way goes down. Counted in ride time, so it does not matter how late the user finishes the recording.
+     */
+    val climbWithoutEnd get() = climbs.lastOrNull { it.first <= movingMillis - END_MILLIS }?.second ?: 0.0
 
     /** For a pause: the way to the next position does not count. */
     fun newSegment(number: Int = segment + 1) {
@@ -88,7 +98,12 @@ class RideMeter {
             meters += way
             movingMillis += millis
             speed = point.speed?.toDouble() ?: average
+            val before = climbMeters
             climb(point, millis)
+            if (climbMeters > before) {
+                climbs += movingMillis to climbMeters
+                while (climbs.size > 1 && climbs[1].first <= movingMillis - END_MILLIS) climbs.removeFirst()
+            }
         } else {
             // Standing, or walking because the recording was forgotten. GPS heights drift then, most of all next to buildings.
             speed = if (current >= STANDING) current else 0.0
@@ -152,6 +167,7 @@ class RideMeter {
         const val CLEAR_MOVE = 10.0
         const val CLEAR_CLIMB = 4.0
         const val SETTLE_MILLIS = 60_000L
+        const val END_MILLIS = 30_000L
         const val SMOOTH_MILLIS = 30_000.0
         const val SHORT_GAP = 10_000L
         const val MAX_GAP = 30 * 60_000L

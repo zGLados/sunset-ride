@@ -89,7 +89,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
                     Action("Go on", main = true, onClick = start)
                     Action("Finish with what is saved") {
                         scope.launch {
-                            val state = interrupted.with(replay(dao.points(interrupted.id)))
+                            val state = interrupted.finishedWith(replay(dao.points(interrupted.id)))
                             dao.finish(state, dao.lastTime(interrupted.id) ?: interrupted.startMillis)
                             onChange()
                         }

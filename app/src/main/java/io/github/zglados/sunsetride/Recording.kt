@@ -27,6 +27,9 @@ data class Recording(
     fun with(meter: RideMeter) =
         copy(movingMillis = meter.movingMillis, meters = meter.meters, climbMeters = meter.climbMeters)
 
+    /** The values to keep when the ride is over. */
+    fun finishedWith(meter: RideMeter) = with(meter).copy(climbMeters = meter.climbWithoutEnd)
+
     companion object {
         /** Less is a test or a wrong tap and is not kept. */
         const val MIN_METERS = 100.0
@@ -45,11 +48,12 @@ data class TrackPoint(
     val accuracy: Float,
     val altitude: Double?,
     val speed: Float?,
+    val altitudeAccuracy: Float? = null,
 ) {
     constructor(recordingId: Long, segment: Int, p: GpsPoint) :
-        this(0, recordingId, segment, p.time, p.lat, p.lon, p.accuracy, p.altitude, p.speed)
+        this(0, recordingId, segment, p.time, p.lat, p.lon, p.accuracy, p.altitude, p.speed, p.altitudeAccuracy)
 
-    val gps get() = GpsPoint(time, lat, lon, accuracy, altitude, speed)
+    val gps get() = GpsPoint(time, lat, lon, accuracy, altitude, speed, altitudeAccuracy)
 }
 
 /** The state of an interrupted recording, worked out again from its track. */

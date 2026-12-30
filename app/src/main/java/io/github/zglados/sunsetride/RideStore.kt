@@ -24,8 +24,8 @@ interface StravaRideDao {
 
 /** Imported and recorded rides only. Rides from Health Connect are always read fresh and never copied. */
 @Database(
-    entities = [StravaRide::class, Recording::class, TrackPoint::class], version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [StravaRide::class, Recording::class, TrackPoint::class], version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class RideDatabase : RoomDatabase() {
     abstract fun strava(): StravaRideDao

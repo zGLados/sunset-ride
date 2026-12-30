@@ -74,10 +74,10 @@ suspend fun writeTestData(context: Context, app: AppData, tracks: Boolean, out: 
         if (tracks) {
             val dao = RideDatabase.get(context).recordings()
             zip.putNextEntry(ZipEntry("tracks.csv"))
-            zip.write(csvLine("recording", "segment", "time_ms", "lat", "lon", "accuracy_m", "altitude_m", "speed_ms").toByteArray())
+            zip.write(csvLine("recording", "segment", "time_ms", "lat", "lon", "accuracy_m", "altitude_m", "speed_ms", "altitude_accuracy_m").toByteArray())
             for (recording in app.recordings + listOfNotNull(app.interrupted)) {
                 val lines = StringBuilder()
-                for (p in dao.points(recording.id)) lines.append(csvLine(p.recordingId, p.segment, p.time, p.lat, p.lon, p.accuracy, p.altitude, p.speed))
+                for (p in dao.points(recording.id)) lines.append(csvLine(p.recordingId, p.segment, p.time, p.lat, p.lon, p.accuracy, p.altitude, p.speed, p.altitudeAccuracy))
                 zip.write(lines.toString().toByteArray())
             }
             zip.closeEntry()
