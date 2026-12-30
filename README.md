@@ -49,13 +49,13 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 <details>
 <summary><b>How the numbers are worked out</b></summary>
 
-- **Workout:** short rides on one day are added up. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h. The window is 48 hours long unless you or the automatic goals change it.
+- **Workout:** short rides on one day are added up. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h. Own recordings also leave out everything below 6 km/h, such as walking when you forgot to finish the ride. The window is 48 hours long unless you or the automatic goals change it.
 - **Consistency:** weeks in a row with enough rides, at least 2 by default.
 - **Automatic goals** change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides).
 - **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
-- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights while standing and in the first minute are ignored, and a climb counts from 4 m. Strava uses its own height map instead, so its numbers differ.
+- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights below 6 km/h and in the first minute are ignored, and a climb counts from 4 m. Strava uses its own height map instead, so its numbers differ.
 - **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
-- **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen without unlocking. With Android 16 or newer it is a live update, which some phones also show on the always-on display. It holds no positions, changes at most every 3 seconds, and can be turned off in the settings. If it is missing on the lock screen, allow silent notifications there in Android's settings.
+- **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen without unlocking. With Android 16 or newer it is a live update, which some phones also show on the always-on display. It holds no positions, changes at most every 3 seconds, and can be turned off in the settings. It makes no sound, but counts as a normal notification, so it also shows where silent ones are hidden on the lock screen.
 - **Recording over the lock screen:** off by default. Turned on, the running recording is there as soon as you wake the phone. The rest of the app stays locked.
 - **Interrupted recording:** if Android stops the app, you get a message and a tap goes on. There is no upload to Strava.
 

@@ -86,6 +86,7 @@ class RecordingService : Service(), LocationListener {
         if (recording != null || starting) return
         try {
             check(allowed(this)) { "No access to the location" }
+            getSystemService(NotificationManager::class.java).deleteNotificationChannel(OLD_CHANNEL)
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             } else {
@@ -309,8 +310,12 @@ class RecordingService : Service(), LocationListener {
         )
     }
 
+    /** Normal importance, because phones can hide silent notifications on the lock screen. It still makes no sound. */
     private fun channel() = getSystemService(NotificationManager::class.java).createNotificationChannel(
-        NotificationChannel(CHANNEL, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW),
+        NotificationChannel(CHANNEL, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            setSound(null, null)
+            enableVibration(false)
+        },
     )
 
     override fun onDestroy() {
@@ -328,7 +333,9 @@ class RecordingService : Service(), LocationListener {
 
     companion object {
         private const val TAG = "RecordingService"
-        private const val CHANNEL = "recording"
+        const val CHANNEL = "recording_values"
+        /** Up to v0.0.9, with low importance. Android does not let an app raise that, so there is a new one. */
+        private const val OLD_CHANNEL = "recording"
         private const val ALARM_CHANNEL = "interrupted"
         private const val ID = 2
         private const val INTERRUPTED_ID = 3

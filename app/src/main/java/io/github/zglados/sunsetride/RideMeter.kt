@@ -90,8 +90,8 @@ class RideMeter {
             speed = point.speed?.toDouble() ?: average
             climb(point, millis)
         } else {
-            // GPS heights drift while standing, most of all next to buildings.
-            speed = 0.0
+            // Standing, or walking because the recording was forgotten. GPS heights drift then, most of all next to buildings.
+            speed = if (current >= STANDING) current else 0.0
         }
         last = point
         return true
@@ -144,7 +144,9 @@ class RideMeter {
 
     companion object {
         const val MAX_ACCURACY = 30f
-        const val MIN_SPEED = 0.8 // just under 3 km/h
+        /** Slower than this is no riding: distance, ride time and climb wait. */
+        const val MIN_SPEED = 6 / 3.6 // 6 km/h
+        const val STANDING = 0.8 // just under 3 km/h
         const val MAX_SPEED = 30.0 // 108 km/h
         const val MAX_JUMPS = 5
         const val CLEAR_MOVE = 10.0

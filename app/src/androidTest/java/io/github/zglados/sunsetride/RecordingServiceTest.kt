@@ -1,6 +1,7 @@
 package io.github.zglados.sunsetride
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.location.Criteria
@@ -101,6 +102,11 @@ class RecordingServiceTest {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).setAction(RecordingService.START)).use { app ->
             app.onActivity { assertEquals(Screen.RECORD, it.screen); RecordingService.start(it) }
             waitFor("Did not start") { RecordingService.live.value != null }
+            val notifications = context.getSystemService(NotificationManager::class.java)
+            val channel = notifications.getNotificationChannel(RecordingService.CHANNEL)
+            assertEquals("Not among the silent ones", NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+            assertNull("No sound", channel.sound)
+            assertNull("The silent channel is gone", notifications.getNotificationChannel("recording"))
             Thread.sleep(1000)
             ride(308, 5f) // the first position only marks the start
             waitFor("300 seconds of riding") { meters in 1480.0..1520.0 }

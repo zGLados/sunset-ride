@@ -47,6 +47,23 @@ class RecordingTest {
     }
 
     @Test
+    fun walkingDoesNotCount() {
+        for (measured in listOf(true, false)) {
+            val t = Track(measured = measured)
+            t.ride(600, 5.0)
+            val before = t.meter.meters
+            val time = t.meter.movingMillis
+            t.ride(900, 1.4, climb = 20.0) // 5 km/h, the recording was forgotten
+            assertEquals("measured=$measured", before, t.meter.meters, 15.0) // without a measured speed the last metres of the ride come late
+            assertEquals("measured=$measured", time / 1000.0, t.meter.movingMillis / 1000.0, 5.0)
+            assertEquals("measured=$measured", 0.0, t.meter.climbMeters, 0.0)
+            assertEquals("the real speed is still shown", 1.4, t.meter.speed, 0.1)
+            t.ride(600, 2.0) // 7 km/h, slowly uphill
+            assertEquals("measured=$measured", before + 1200, t.meter.meters, 20.0)
+        }
+    }
+
+    @Test
     fun climbIgnoresNoise() {
         val flat = Track(noise = 2.0).apply { ride(3600, 5.0) }
         assertTrue("${flat.meter.climbMeters}", flat.meter.climbMeters < 10)
