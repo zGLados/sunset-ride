@@ -1,5 +1,5 @@
-- **Climb of recorded rides:** when you finish a ride, the climb of its last 30 seconds is taken off, because the GPS height often goes wrong next to buildings. Rides you already saved keep their values.
-- **Height accuracy:** each position now also keeps how exact the phone thinks its height is. It is in the test data and the backup, and helps to improve the climb later. Older backups can still be loaded.
+- **Steps in the test data:** they are now logged as soon as you turn them on under **Settings**, **Test data**, also during a ride. Before, the app only looked at the setting when a recording started or went on after a pause.
+- **Clearer log:** if no steps are logged, the test data now says why: turned off, not allowed, no sensor, or the sensor did not start.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 
