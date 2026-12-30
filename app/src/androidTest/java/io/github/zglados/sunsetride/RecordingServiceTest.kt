@@ -30,6 +30,7 @@ class RecordingServiceTest {
     @get:Rule
     val permissions: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS,
+        Manifest.permission.ACTIVITY_RECOGNITION,
     )
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
@@ -53,6 +54,7 @@ class RecordingServiceTest {
             LocationManager.GPS_PROVIDER, false, false, false, false, true, true, true, Criteria.POWER_HIGH, Criteria.ACCURACY_FINE,
         )
         manager.setTestProviderEnabled(LocationManager.GPS_PROVIDER, true)
+        Store(context).logSteps = true
         delete()
         while (SystemClock.elapsedRealtime() < 115_000) Thread.sleep(1000)
     }
@@ -60,6 +62,7 @@ class RecordingServiceTest {
     @After
     fun remove(): Unit = runBlocking {
         manager.removeTestProvider(LocationManager.GPS_PROVIDER)
+        Store(context).logSteps = false
         delete()
     }
 

@@ -1,5 +1,6 @@
-- **Widget at three tiles:** if there is room, it now also shows the distance of the last 7 days. The time bar is gone from all sizes, the time left is there as text.
-- **Widget list:** the entry has a new name, "Level & next ride", and a real preview instead of an empty card.
+- **Walking no longer counts:** below 6 km/h distance, ride time and climb of a recording wait, for example when you forgot to finish the ride. Rides you already saved keep their values.
+- **Notification while recording:** it is now a normal instead of a silent one, so it also shows where silent ones are hidden on the lock screen. It still makes no sound.
+- **Steps in the test data:** off by default, under **Settings**, **Test data**. They will help to tell riding from walking in a later version.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

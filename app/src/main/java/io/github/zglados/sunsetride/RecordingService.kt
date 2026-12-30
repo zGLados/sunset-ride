@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.hardware.display.DisplayManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -22,6 +23,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import android.view.Display
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +57,7 @@ class RecordingService : Service(), LocationListener {
     private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private val store by lazy { Store(this) }
+    private val steps by lazy { Steps(this) }
     private var shown: LiveText? = null
     private var lastShown = 0L
 
@@ -133,6 +136,7 @@ class RecordingService : Service(), LocationListener {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
         lastFix = 0
         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0f, this, Looper.getMainLooper())
+        recording?.let { steps.start(it.id) }
         // Keeps the phone awake with the screen off; ends by itself if something goes wrong.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sunsetride:recording").also { it.acquire(12 * 60 * 60_000L) }
@@ -140,6 +144,7 @@ class RecordingService : Service(), LocationListener {
 
     private fun stopListening() {
         manager.removeUpdates(this)
+        steps.stop()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
     }
@@ -257,9 +262,18 @@ class RecordingService : Service(), LocationListener {
         // The charge is much finer than the percentage. Phones that do not know it say 0 or a huge negative number.
         return "Battery ${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)} %, " +
             "${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)} µAh, ${temperature / 10.0} °C, charging ${battery.isCharging}, " +
-            "battery saver ${power.isPowerSaveMode}, live notification ${store.liveNotification}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
+            "battery saver ${power.isPowerSaveMode}, live notification ${store.liveNotification}, over the lock screen ${store.overLockScreen}, display ${display()}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
             "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
-            "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms"
+            "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms, " +
+            if (steps.listening) "${steps.takeCount()} steps" else "steps not logged"
+    }
+
+    /** The always-on display counts as screen off, but it needs power too. */
+    private fun display() = when (val state = getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.state) {
+        Display.STATE_OFF -> "off"
+        Display.STATE_ON -> "on"
+        Display.STATE_DOZE, Display.STATE_DOZE_SUSPEND -> "always-on"
+        else -> "$state"
     }
 
     private fun notification(live: Live?): Notification {

@@ -77,6 +77,11 @@ class Store(context: Context) {
         get() = widget.getBoolean("overLockScreen", false)
         set(value) = widget.edit { putBoolean("overLockScreen", value) }
 
+    /** Writes the phone's steps during a recording into the test data. Off by default. */
+    var logSteps: Boolean
+        get() = widget.getBoolean("logSteps", false)
+        set(value) = widget.edit { putBoolean("logSteps", value) }
+
     /** End of the ride whose window already got its reminder. */
     var remindedAfter: Instant?
         get() = widget.getLong("remindedAfter", 0).takeIf { it > 0 }?.let(Instant::ofEpochSecond)

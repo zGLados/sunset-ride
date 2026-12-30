@@ -1,5 +1,6 @@
 package io.github.zglados.sunsetride
 
+import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Build
@@ -121,6 +122,18 @@ private fun TestDataCard(app: AppData) {
     var tracks by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    val store = remember { Store(context) }
+    var steps by remember { mutableStateOf(store.logSteps && Steps.allowed(context)) }
+    var refused by remember { mutableStateOf(false) }
+
+    fun logSteps(on: Boolean) {
+        store.logSteps = on
+        steps = on
+    }
+    val askSteps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        refused = !granted
+        logSteps(granted)
+    }
 
     fun work(action: suspend () -> String?) {
         scope.launch {
@@ -152,6 +165,18 @@ private fun TestDataCard(app: AppData) {
         )
         Choice(listOf(false to "No GPS tracks", true to "With GPS tracks"), tracks) { tracks = it }
         if (tracks) Text("The tracks show where you live. Only share them with people you trust.", color = Warn)
+        if (remember { Steps.available(context) }) {
+            Text(
+                "Steps while you record help to tell riding from walking later. They do not change your rides yet. " +
+                    "Android asks for access to your physical activity.",
+                color = Soft,
+            )
+            Choice(listOf(false to "No steps", true to "With steps"), steps) { on ->
+                refused = false
+                if (on && !Steps.allowed(context)) askSteps.launch(Manifest.permission.ACTIVITY_RECOGNITION) else logSteps(on)
+            }
+            if (refused) Text("Not allowed. You can change that in Android's settings for this app.", color = Warn)
+        }
         Action(if (busy) "Collecting…" else "Share test data", enabled = !busy) {
             work { context.startActivity(shareTestData(context, app, tracks)); null }
         }

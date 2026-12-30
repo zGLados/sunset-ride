@@ -117,7 +117,7 @@ Only bike rides are imported (date, name, duration, distance, climb, calories). 
 - The internet is used for maps only, and only after you have chosen a live map or a download. Android still lists the permission.
 - Rides from Health Connect are read fresh and never copied.
 - Only your goals are part of Android's own backup to your Google account, if you use it. Everything else leaves the phone only in files you save or share yourself.
-- **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and sensors, chosen map and a log. GPS tracks are only in it if you switch them on.
+- **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and sensors, chosen map and a log. GPS tracks are only in it if you switch them on, and so are the times of your steps during a recording.
 
 ## Build
 

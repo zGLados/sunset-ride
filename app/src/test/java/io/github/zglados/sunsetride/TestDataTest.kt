@@ -31,6 +31,20 @@ class TestDataTest {
     }
 
     @Test
+    fun steps() {
+        val folder = Files.createTempDirectory("steps").toFile()
+        val log = StepLog(folder, maxBytes = 1000)
+        log.add(7, emptyList())
+        assertTrue(log.files.isEmpty())
+        log.add(7, listOf(1_798_610_667_000, 1_798_610_667_600))
+        assertEquals("recording,time_ms\n7,1798610667000\n7,1798610667600\n", log.files.single().readText())
+        repeat(100) { log.add(8, List(20) { 1_798_610_667_000 }) }
+        assertEquals(listOf("steps-old.csv", "steps.csv"), log.files.map { it.name })
+        assertTrue(log.files.all { it.readText().startsWith("recording,time_ms\n") && it.length() < 1500 })
+        folder.deleteRecursively()
+    }
+
+    @Test
     fun logStaysSmall() {
         val folder = Files.createTempDirectory("log").toFile()
         AppLog.open(folder)
