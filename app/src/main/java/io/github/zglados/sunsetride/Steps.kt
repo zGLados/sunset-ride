@@ -41,22 +41,50 @@ class Steps(private val context: Context) : SensorEventListener {
     private val waiting = mutableListOf<Long>()
     private var recording = 0L
 
-    var listening = false
-        private set
+    private var listening = false
+    private val store = Store(context)
+
+    /** Why no steps are logged, null while they are. */
+    private var missing: String? = NO_RECORDING
 
     /** Since the last call, for the log. */
     private var count = 0
 
-    fun takeCount() = count.also { count = 0 }
+    fun status(): String {
+        val steps = "$count steps"
+        count = 0
+        return missing?.let { "$steps, not logged now: $it" } ?: steps
+    }
 
-    fun start(recording: Long) {
-        if (listening || !Store(context).logSteps || !allowed(context)) return
-        val sensor = manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) ?: return
-        this.recording = recording
-        listening = manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+    /** Call it again and again while recording: the setting may change during a ride. */
+    fun follow(recording: Long) {
+        val reason = when {
+            !store.logSteps -> "turned off"
+            !allowed(context) -> "not allowed"
+            listening -> null
+            // Not every second again, only after a pause or when it is turned on again
+            missing == FAILED -> FAILED
+            else -> register(recording)
+        }
+        if (reason != null) unregister()
+        if (reason != missing) AppLog.add(if (reason == null) "Steps are logged" else "Steps are not logged: $reason")
+        missing = reason
     }
 
     fun stop() {
+        unregister()
+        missing = NO_RECORDING
+    }
+
+    /** Null if it worked. */
+    private fun register(recording: Long): String? {
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) ?: return "no sensor"
+        this.recording = recording
+        listening = manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        return if (listening) null else FAILED
+    }
+
+    private fun unregister() {
         if (!listening) return
         manager.unregisterListener(this)
         listening = false
@@ -79,6 +107,8 @@ class Steps(private val context: Context) : SensorEventListener {
 
     companion object {
         private const val SAVE_EVERY = 20
+        private const val NO_RECORDING = "paused or finished"
+        private const val FAILED = "the sensor did not start"
 
         fun logOf(context: Context) = StepLog(File(context.filesDir, "log"))
 

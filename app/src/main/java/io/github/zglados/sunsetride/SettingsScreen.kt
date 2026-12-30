@@ -129,6 +129,7 @@ private fun TestDataCard(app: AppData) {
     fun logSteps(on: Boolean) {
         store.logSteps = on
         steps = on
+        AppLog.add("Steps in the test data: ${if (on) "on" else "off"}, allowed: ${Steps.allowed(context)}")
     }
     val askSteps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         refused = !granted

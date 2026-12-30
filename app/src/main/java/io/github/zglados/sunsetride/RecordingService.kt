@@ -136,7 +136,6 @@ class RecordingService : Service(), LocationListener {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
         lastFix = 0
         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0f, this, Looper.getMainLooper())
-        recording?.let { steps.start(it.id) }
         // Keeps the phone awake with the screen off; ends by itself if something goes wrong.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sunsetride:recording").also { it.acquire(12 * 60 * 60_000L) }
@@ -221,6 +220,7 @@ class RecordingService : Service(), LocationListener {
 
     private fun publish() {
         val current = recording ?: return
+        if (!current.paused && !finishing) steps.follow(current.id)
         val fresh = lastFix > 0 && SystemClock.elapsedRealtime() - lastFix < 10_000
         if (!fresh) meter.signalLost()
         val gps = when {
@@ -266,7 +266,7 @@ class RecordingService : Service(), LocationListener {
             "battery saver ${power.isPowerSaveMode}, live notification ${store.liveNotification}, over the lock screen ${store.overLockScreen}, display ${display()}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
             "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
             "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms, " +
-            if (steps.listening) "${steps.takeCount()} steps" else "steps not logged"
+            steps.status()
     }
 
     /** The always-on display counts as screen off, but it needs power too. */
