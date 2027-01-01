@@ -70,7 +70,7 @@ suspend fun writeTestData(context: Context, app: AppData, tracks: Boolean, out: 
         file("health-connect-raw.csv") {
             it.write((csvLine("start", "minutes", "type", "source", "km", "climb_m", "total_kcal", "active_kcal", "speed_samples", "heart_rate_samples", "route") + raw).toByteArray())
         }
-        for (log in AppLog.files + Steps.logOf(context).files) file(log.name) { target -> log.inputStream().use { it.copyTo(target) } }
+        for (log in AppLog.files) file(log.name) { target -> log.inputStream().use { it.copyTo(target) } }
         if (tracks) {
             val dao = RideDatabase.get(context).recordings()
             zip.putNextEntry(ZipEntry("tracks.csv"))
@@ -100,12 +100,12 @@ private fun info(context: Context, app: AppData, tracks: Boolean): String = buil
         "Over the lock screen: ${store.overLockScreen}, live notification: ${store.liveNotification}, live updates allowed: " +
             if (Build.VERSION.SDK_INT >= 36) notifications.canPostPromotedNotifications() else "unknown",
     )
+    appendLine("Recordings count from: ${store.minRideKmh} km/h")
     val maps = Maps(context)
     appendLine("Map: $maps, downloaded: ${maps.files().map { "${it.name} ${it.length()} bytes, data of ${Maps.dateOf(it)}" }}")
     val sensors = context.getSystemService(SensorManager::class.java)
     appendLine("Barometer: ${sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.name ?: "none"}")
     appendLine("Sensors: ${sensors.getSensorList(Sensor.TYPE_ALL).map { it.stringType }.distinct().sorted()}")
-    appendLine("Steps in the test data: ${store.logSteps}, allowed: ${Steps.allowed(context)}, sensor: ${Steps.available(context)}")
     appendLine("Health Connect available: ${app.available}, last error: ${app.error}")
     appendLine("Health Connect access: ${app.granted.map { it.substringAfterLast('.') }.sorted()}")
     appendLine("Goals: ${store.goals}, automatic: ${store.autoGoals}")

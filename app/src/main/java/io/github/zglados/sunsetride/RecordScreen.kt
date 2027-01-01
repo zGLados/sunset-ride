@@ -89,7 +89,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
                     Action("Go on", main = true, onClick = start)
                     Action("Finish with what is saved") {
                         scope.launch {
-                            val state = interrupted.finishedWith(replay(dao.points(interrupted.id)))
+                            val state = interrupted.finishedWith(replay(dao.points(interrupted.id), Store(context).minRideKmh))
                             dao.finish(state, dao.lastTime(interrupted.id) ?: interrupted.startMillis)
                             onChange()
                         }
@@ -101,7 +101,7 @@ fun RecordScreen(live: Live?, interrupted: Recording?, recordings: List<Recordin
                 Card("Ready", Mint) {
                     Text("Records distance, speed, ride time and climb with GPS, also with the screen off.", color = Ink)
                     Text(
-                        "Still being tested: let Strava run as well. A ride recorded by both counts once. " +
+                        "If Strava records the same ride, it counts once. " +
                             "Rides recorded here do not appear in Strava.",
                         color = Soft,
                     )

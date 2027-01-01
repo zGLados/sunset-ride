@@ -30,7 +30,6 @@ class RecordingServiceTest {
     @get:Rule
     val permissions: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS,
-        Manifest.permission.ACTIVITY_RECOGNITION,
     )
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context = instrumentation.targetContext
@@ -54,7 +53,6 @@ class RecordingServiceTest {
             LocationManager.GPS_PROVIDER, false, false, false, false, true, true, true, Criteria.POWER_HIGH, Criteria.ACCURACY_FINE,
         )
         manager.setTestProviderEnabled(LocationManager.GPS_PROVIDER, true)
-        Store(context).logSteps = false
         delete()
         while (SystemClock.elapsedRealtime() < 115_000) Thread.sleep(1000)
     }
@@ -62,7 +60,6 @@ class RecordingServiceTest {
     @After
     fun remove(): Unit = runBlocking {
         manager.removeTestProvider(LocationManager.GPS_PROVIDER)
-        Store(context).logSteps = false
         delete()
     }
 
@@ -98,8 +95,6 @@ class RecordingServiceTest {
         throw AssertionError("$what. Now: ${RecordingService.live.value}")
     }
 
-    private fun stepLines() = AppLog.files.flatMap { it.readLines() }.filter { "Steps are" in it }
-
     private val meters get() = RecordingService.live.value?.recording?.meters ?: -1.0
 
     @Test
@@ -112,10 +107,6 @@ class RecordingServiceTest {
             assertEquals("Not among the silent ones", NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
             assertNull("No sound", channel.sound)
             assertNull("The silent channel is gone", notifications.getNotificationChannel("recording"))
-            // Steps can be turned on during the ride. Emulators may have no step sensor, then the log has to say so.
-            waitFor("Steps are off") { stepLines().lastOrNull()?.endsWith("turned off") == true }
-            Store(context).logSteps = true
-            waitFor("Steps are on") { stepLines().last().let { it.endsWith("Steps are logged") || it.endsWith("no sensor") } }
             Thread.sleep(1000)
             ride(308, 5f) // the first position only marks the start
             waitFor("300 seconds of riding") { meters in 1480.0..1520.0 }
@@ -156,7 +147,7 @@ class RecordingServiceTest {
             assertEquals(3020.0, saved.meters, 20.0)
             assertEquals(604.0, saved.movingMillis / 1000.0, 8.0)
             assertNotNull(saved.endMillis)
-            val again = replay(dao.points(saved.id))
+            val again = replay(dao.points(saved.id), RideMeter.MIN_KMH)
             assertEquals(saved.meters, again.meters, 0.1)
 
             // A start by mistake leaves nothing behind

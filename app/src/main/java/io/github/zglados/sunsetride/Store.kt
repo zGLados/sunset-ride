@@ -77,10 +77,10 @@ class Store(context: Context) {
         get() = widget.getBoolean("overLockScreen", false)
         set(value) = widget.edit { putBoolean("overLockScreen", value) }
 
-    /** Writes the phone's steps during a recording into the test data. Off by default. */
-    var logSteps: Boolean
-        get() = widget.getBoolean("logSteps", false)
-        set(value) = widget.edit { putBoolean("logSteps", value) }
+    /** Own recordings count from this speed on, so walking does not. */
+    var minRideKmh: Int
+        get() = widget.getInt("minRideKmh", RideMeter.MIN_KMH).coerceIn(RideMeter.MIN_KMH_RANGE)
+        set(value) = widget.edit { putInt("minRideKmh", value) }
 
     /** End of the ride whose window already got its reminder. */
     var remindedAfter: Instant?
@@ -93,13 +93,14 @@ class Store(context: Context) {
         set(value) = widget.edit { putStringSet("seenBadges", value) }
 
     var backup: BackupSettings
-        get() = BackupSettings(goals, autoGoals, pauses, reminder, seenBadges)
+        get() = BackupSettings(goals, autoGoals, pauses, reminder, seenBadges, minRideKmh)
         set(value) {
             goals = value.goals
             autoGoals = value.autoGoals
             pauses = value.pauses
             reminder = value.reminder
             seenBadges = value.seenBadges
+            minRideKmh = value.minRideKmh
         }
 
     init {

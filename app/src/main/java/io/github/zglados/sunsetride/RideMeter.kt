@@ -18,8 +18,13 @@ data class GpsPoint(
     val altitudeAccuracy: Float? = null,
 )
 
-/** Turns GPS positions into distance, ride time without stops and climb. The same positions always give the same result. */
-class RideMeter {
+/**
+ * Turns GPS positions into distance, ride time without stops and climb. The same positions always give the same result.
+ * Slower than [minKmh] is no riding: distance, ride time and climb wait.
+ */
+class RideMeter(minKmh: Int = MIN_KMH) {
+    private val minSpeed = minKmh / 3.6
+
     var meters = 0.0
         private set
     var movingMillis = 0L
@@ -94,7 +99,7 @@ class RideMeter {
         }
         // After a short loss of signal (tunnel) the straight line is the best guess.
         val current = if (point.speed == null || millis > SHORT_GAP) average else point.speed.toDouble()
-        if (current >= MIN_SPEED) {
+        if (current >= minSpeed) {
             meters += way
             movingMillis += millis
             speed = point.speed?.toDouble() ?: average
@@ -159,8 +164,10 @@ class RideMeter {
 
     companion object {
         const val MAX_ACCURACY = 30f
-        /** Slower than this is no riding: distance, ride time and climb wait. */
-        const val MIN_SPEED = 6 / 3.6 // 6 km/h
+        /** Fast walking stays below it. */
+        const val MIN_KMH = 6
+        /** What the user can choose. Below 3 km/h GPS drift would count, above 10 km/h slow riding would be missing. */
+        val MIN_KMH_RANGE = 3..10
         const val STANDING = 0.8 // just under 3 km/h
         const val MAX_SPEED = 30.0 // 108 km/h
         const val MAX_JUMPS = 5

@@ -64,6 +64,19 @@ class RecordingTest {
     }
 
     @Test
+    fun theUserChoosesWhatCountsAsRiding() {
+        fun meters(minKmh: Int, speed: Double): Double {
+            val t = Track(RideMeter(minKmh)).apply { ride(600, speed) }
+            assertEquals("the same after an interruption", t.meter.meters, replay(t.points, minKmh).meters, 0.0)
+            return t.meter.meters
+        }
+        assertEquals("5 km/h from 4", 840.0, meters(4, 1.4), 5.0)
+        assertEquals("5 km/h from 6", 0.0, meters(6, 1.4), 0.0)
+        assertEquals("7 km/h from 6", 1200.0, meters(6, 2.0), 5.0)
+        assertEquals("7 km/h from 8", 0.0, meters(8, 2.0), 0.0)
+    }
+
+    @Test
     fun climbIgnoresNoise() {
         val flat = Track(noise = 2.0).apply { ride(3600, 5.0) }
         assertTrue("${flat.meter.climbMeters}", flat.meter.climbMeters < 10)
@@ -134,7 +147,7 @@ class RecordingTest {
         t.ride(600, 0.0) // finished ten minutes late
         assertTrue("${t.meter.climbMeters}", t.meter.climbMeters > climb + 5)
         assertEquals(climb, t.meter.climbWithoutEnd, 0.1)
-        val saved = Recording(1, begin).finishedWith(replay(t.points))
+        val saved = Recording(1, begin).finishedWith(replay(t.points, RideMeter.MIN_KMH))
         assertEquals("the same after an interruption", t.meter.climbWithoutEnd, saved.climbMeters, 0.001)
         assertEquals(t.meter.meters, saved.meters, 0.001)
         // Riding on: it was a real climb
@@ -191,7 +204,7 @@ class RecordingTest {
         t.meter.newSegment()
         t.north += 500
         t.ride(300, 4.0, climb = 20.0)
-        val again = replay(t.points)
+        val again = replay(t.points, RideMeter.MIN_KMH)
         assertEquals(t.meter.meters, again.meters, 0.001)
         assertEquals(t.meter.movingMillis, again.movingMillis)
         assertEquals(t.meter.climbMeters, again.climbMeters, 0.001)

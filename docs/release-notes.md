@@ -1,5 +1,5 @@
-- **Steps in the test data:** they are now logged as soon as you turn them on under **Settings**, **Test data**, also during a ride. Before, the app only looked at the setting when a recording started or went on after a pause.
-- **Clearer log:** if no steps are logged, the test data now says why: turned off, not allowed, no sensor, or the sensor did not start.
+- **You choose what counts as riding:** own recordings leave out everything below 6 km/h, such as walking. Under **Settings**, **Riding starts at**, you can now set that limit from 3 to 10 km/h. It counts from the next recording, saved rides stay as they are, and it is part of the backup.
+- **No more step logging:** the phone also counts steps while you ride, so they do not help to tell riding from walking. The switch, the permission for physical activity and the logged steps are gone.
 
 **Update:** in the app under **Settings**, **Download newest version**, or open `sunset-ride.apk` here. It installs over the old version and keeps your goals and rides. Needs Android 9 or newer with Health Connect.
 

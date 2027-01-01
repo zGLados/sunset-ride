@@ -157,7 +157,7 @@ private fun HourRow(name: String, hour: Int, onChange: (Int) -> Unit) = StepRow(
 )
 
 @Composable
-private fun Stepper(name: String, value: Int, unit: String, range: IntRange, step: Int, onChange: (Int) -> Unit) {
+internal fun Stepper(name: String, value: Int, unit: String, range: IntRange, step: Int, onChange: (Int) -> Unit) {
     StepRow(
         name, "$value $unit",
         less = { onChange((value - step).coerceIn(range)) }.takeIf { value > range.first },

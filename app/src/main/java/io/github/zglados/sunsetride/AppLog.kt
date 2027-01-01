@@ -40,6 +40,8 @@ class SunsetRideApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.open(File(filesDir, "log"))
+        // Step times that v0.0.10 to v0.0.12 could log
+        for (name in listOf("steps.csv", "steps-old.csv")) File(filesDir, "log/$name").delete()
         AndroidGraphicFactory.createInstance(this) // before the first map view
         AppLog.add("Process started, version ${packageManager.getPackageInfo(packageName, 0).versionName}")
         val before = Thread.getDefaultUncaughtExceptionHandler()

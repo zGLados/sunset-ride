@@ -15,7 +15,7 @@ import java.util.zip.ZipOutputStream
 class BackupTest {
     private fun at(second: Long) = Instant.ofEpochSecond(1_700_000_000 + second)
     private val settings = BackupSettings(
-        Goals(120, 84, 4), false, listOf(Pause(at(0), at(500)), Pause(at(900), null)), Reminder(true, 12, 23, 7), setOf("first", "far"),
+        Goals(120, 84, 4), false, listOf(Pause(at(0), at(500)), Pause(at(900), null)), Reminder(true, 12, 23, 7), setOf("first", "far"), 8,
     )
     private val imported = listOf(
         StravaRide(1, 1_600_000_000, "Rain, \"wind\"\nand sun", "Ride", false, 3000, null, 15_000.5, null, 312.0),
@@ -55,6 +55,12 @@ class BackupTest {
 
     private fun error(bytes: ByteArray) =
         assertThrows(ImportException::class.java) { runBlocking { readBackup(bytes.inputStream()) } }.message!!
+
+    @Test
+    fun olderBackupsHaveTheStandardSpeed() = runBlocking {
+        val old = changed("settings.csv") { text -> text.lines().filterNot { it.startsWith("minRideKmh") }.joinToString("\n") }
+        assertEquals(settings.copy(minRideKmh = RideMeter.MIN_KMH), readBackup(old.inputStream()).settings)
+    }
 
     @Test
     fun everythingComesBack() = runBlocking {

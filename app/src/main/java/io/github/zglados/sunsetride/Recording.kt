@@ -57,7 +57,7 @@ data class TrackPoint(
 }
 
 /** The state of an interrupted recording, worked out again from its track. */
-fun replay(points: List<TrackPoint>) = RideMeter().apply {
+fun replay(points: List<TrackPoint>, minKmh: Int) = RideMeter(minKmh).apply {
     for (point in points) {
         if (point.segment != segment) newSegment(point.segment)
         add(point.gps)

@@ -57,7 +57,6 @@ class RecordingService : Service(), LocationListener {
     private var ticker: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private val store by lazy { Store(this) }
-    private val steps by lazy { Steps(this) }
     private var shown: LiveText? = null
     private var lastShown = 0L
 
@@ -103,11 +102,14 @@ class RecordingService : Service(), LocationListener {
         }
         getSystemService(NotificationManager::class.java).cancel(INTERRUPTED_ID)
         starting = true
+        // Fixed for the whole recording: a change in the settings counts from the next start.
+        val minKmh = store.minRideKmh
+        meter = RideMeter(minKmh)
         work.launch {
             val open = lock.withLock {
                 dao.unfinished()?.also {
                     val points = dao.points(it.id)
-                    meter = replay(points)
+                    meter = replay(points, minKmh)
                     track.value = routeOf(points)
                 }
                     ?: if (onlyGoOn) null else Recording(startMillis = System.currentTimeMillis()).let { it.copy(id = dao.add(it)) }
@@ -120,7 +122,7 @@ class RecordingService : Service(), LocationListener {
             }
             // After an interruption nothing is missing if the ride just went on, see RideMeter.
             recording = open.with(meter)
-            AppLog.add("Recording ${open.id} ${if (meter.meters > 0) "goes on" else "started"}, paused ${open.paused}")
+            AppLog.add("Recording ${open.id} ${if (meter.meters > 0) "goes on" else "started"}, paused ${open.paused}, counts from $minKmh km/h")
             starting = false
             if (!open.paused) listen()
             ticker = work.launch {
@@ -143,7 +145,6 @@ class RecordingService : Service(), LocationListener {
 
     private fun stopListening() {
         manager.removeUpdates(this)
-        steps.stop()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
     }
@@ -220,7 +221,6 @@ class RecordingService : Service(), LocationListener {
 
     private fun publish() {
         val current = recording ?: return
-        if (!current.paused && !finishing) steps.follow(current.id)
         val fresh = lastFix > 0 && SystemClock.elapsedRealtime() - lastFix < 10_000
         if (!fresh) meter.signalLost()
         val gps = when {
@@ -265,8 +265,7 @@ class RecordingService : Service(), LocationListener {
             "${battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)} µAh, ${temperature / 10.0} °C, charging ${battery.isCharging}, " +
             "battery saver ${power.isPowerSaveMode}, live notification ${store.liveNotification}, over the lock screen ${store.overLockScreen}, display ${display()}, heat ${if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else "unknown"}, map ${Maps(this)}, " +
             "${current.meters.toInt()} m, ${current.movingMillis / 1000} s riding, climb ${current.climbMeters.toInt()} m. " +
-            "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms, " +
-            steps.status()
+            "Since the last line: $fixes positions, $refused refused, longest gap $longestGap ms"
     }
 
     /** The always-on display counts as screen off, but it needs power too. */

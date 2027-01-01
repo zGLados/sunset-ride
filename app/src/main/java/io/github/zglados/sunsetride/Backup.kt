@@ -15,6 +15,7 @@ data class BackupSettings(
     val pauses: List<Pause>,
     val reminder: Reminder,
     val seenBadges: Set<String>,
+    val minRideKmh: Int = RideMeter.MIN_KMH,
 )
 
 /** What only this app knows. Rides and weight from Health Connect are not in it: Health Connect has its own backup. */
@@ -44,6 +45,7 @@ suspend fun writeBackup(backup: Backup, out: OutputStream, points: suspend (Reco
                 "km" to s.goals.km, "windowHours" to s.goals.windowHours, "ridesPerWeek" to s.goals.ridesPerWeek, "autoGoals" to s.autoGoals,
                 "pauses" to pausesToText(s.pauses), "reminder" to s.reminder.on, "leadHours" to s.reminder.leadHours,
                 "quietFrom" to s.reminder.quietFrom, "quietTo" to s.reminder.quietTo, "seenBadges" to s.seenBadges.sorted().joinToString(";"),
+                "minRideKmh" to s.minRideKmh,
             )
             write(values.joinToString("") { (name, value) -> csvLine(name, value) }.toByteArray())
         }
@@ -165,10 +167,11 @@ private fun settings(v: Map<String, String>): BackupSettings {
             int("quietFrom").coerceIn(0, 23), int("quietTo").coerceIn(0, 23),
         ),
         v.getValue("seenBadges").split(";").filter { it.isNotEmpty() }.toSet(),
+        v["minRideKmh"]?.toInt()?.coerceIn(RideMeter.MIN_KMH_RANGE) ?: RideMeter.MIN_KMH, // not in backups before v0.0.13
     )
 }
 
-/** Goals and reminder come from the backup, pauses and seen badges of both are kept. */
+/** Goals, reminder and slowest riding speed come from the backup, pauses and seen badges of both are kept. */
 fun BackupSettings.addedTo(now: BackupSettings) = copy(
     pauses = (now.pauses + pauses.filter { old -> now.pauses.none { it.start == old.start || old.touches(it.start, it.end ?: Instant.MAX) } })
         .sortedBy { it.start },

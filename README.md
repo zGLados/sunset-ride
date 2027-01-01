@@ -24,7 +24,7 @@
 Sunset Ride is an Android app for cyclists. It reads rides and weight from Health Connect, where Strava and other apps can put them, and records rides itself. The look is inspired by fitness apps on video game phones. **Your rides and your weight stay on your phone.** The internet is used for maps only, and only if you choose one.
 
 > [!NOTE]
-> This is an early version and the name is a working title. Ride recording is still being tested, so let Strava run as well. A ride that both record counts once.
+> This is an early version and the name is a working title. Ride recording is still being tested. If Strava records the same ride, it counts once.
 
 ## What it does
 
@@ -49,11 +49,11 @@ Sunset Ride is an Android app for cyclists. It reads rides and weight from Healt
 <details>
 <summary><b>How the numbers are worked out</b></summary>
 
-- **Workout:** short rides on one day are added up. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h. Own recordings also leave out everything below 6 km/h, such as walking when you forgot to finish the ride. The window is 48 hours long unless you or the automatic goals change it.
+- **Workout:** short rides on one day are added up. Stops do not count: if the riding time is not known, it is at most what the distance takes at 12 km/h. Own recordings also leave out everything below 6 km/h, such as walking when you forgot to finish the ride. You can change that limit from 3 to 10 km/h in the settings, it counts from the next recording. The window is 48 hours long unless you or the automatic goals change it.
 - **Consistency:** weeks in a row with enough rides, at least 2 by default.
 - **Automatic goals** change on Mondays only. Without enough rides the standard goals count (80 km, 48 hours, 2 rides).
 - **Calories** come from Health Connect or the Strava import. If an outdoor ride comes without, they are estimated from weight, distance and ride time ([MET values](https://pacompendium.com/bicycling/)), adjusted to your rides that came with calories.
-- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights below 6 km/h and in the first minute are ignored, and a climb counts from 4 m. When you finish a ride, the climb of its last 30 seconds is taken off again, because the height often goes wrong next to buildings. Strava uses its own height map instead, so its numbers differ.
+- **Climb** of recorded rides is smoothed, because GPS heights are noisy. Heights below that limit and in the first minute are ignored, and a climb counts from 4 m. When you finish a ride, the climb of its last 30 seconds is taken off again, because the height often goes wrong next to buildings. Strava uses its own height map instead, so its numbers differ.
 - **Reminder:** off by default, 6, 12 or 24 hours before the window ends, never during your quiet hours.
 - **Ride data in the notification:** speed, distance, ride time and average, also on the lock screen without unlocking. With Android 16 or newer it is a live update, which some phones also show on the always-on display. It holds no positions, changes at most every 3 seconds, and can be turned off in the settings. It makes no sound, but counts as a normal notification, so it also shows where silent ones are hidden on the lock screen.
 - **Recording over the lock screen:** off by default. Turned on, the running recording is there as soon as you wake the phone. The rest of the app stays locked.
@@ -117,7 +117,7 @@ Only bike rides are imported (date, name, duration, distance, climb, calories). 
 - The internet is used for maps only, and only after you have chosen a live map or a download. Android still lists the permission.
 - Rides from Health Connect are read fresh and never copied.
 - Only your goals are part of Android's own backup to your Google account, if you use it. Everything else leaves the phone only in files you save or share yourself.
-- **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and sensors, chosen map and a log. GPS tracks are only in it if you switch them on, and so are the times of your steps during a recording.
+- **Test data** under **Settings** is a ZIP file that helps to find errors: rides, weight, goals, phone model and sensors, chosen map and a log. GPS tracks are only in it if you switch them on.
 
 ## Build
 
